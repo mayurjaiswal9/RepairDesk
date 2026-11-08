@@ -56,6 +56,7 @@ export interface RepairRequestDetail extends DecisionTarget {
   jobStatus?: string | null;
   assignedTechnicianName?: string | null;
   serviceLocation?: ServiceLocation | null;
+  customerRole?: string | null;
 }
 
 export interface AttachmentMeta {

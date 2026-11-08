@@ -111,12 +111,10 @@
           <div class="kv-row">
             <dt>Contact</dt>
             <dd>
-              {{ d.contactName || '—' }}
-              <span class="sep-inline">·</span>
-              @if (isStaffOrAdmin()) {
-                <a class="text-link" [routerLink]="['/customers', d.customerId]">{{ '@' + d.customerUsername }}</a>
-              } @else {
-                <span>{{ '@' + d.customerUsername }}</span>
+              {{ d.contactName || d.customerName || '—' }}
+              @if (isStaffOrAdmin() && d.customerRole === 'CUSTOMER') {
+                <span class="sep-inline">·</span>
+                <a class="text-link" [routerLink]="['/customers', d.customerId]">Open customer</a>
               }
             </dd>
           </div>

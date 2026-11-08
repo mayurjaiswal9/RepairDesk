@@ -86,7 +86,11 @@ public class RepairRequestService {
 
         User customer;
         RequestOrigin origin;
-        if (staffCaller && dto.customerId() != null) {
+        if (staffCaller) {
+            if (dto.customerId() == null) {
+                throw new ApiException(ErrorCode.VALIDATION_ERROR,
+                        "Select the customer this request belongs to");
+            }
             customer = resolveAssistedCustomer(dto.customerId());
             origin = RequestOrigin.STAFF_ASSISTED;
         } else {
@@ -129,7 +133,7 @@ public class RepairRequestService {
         auditService.record(caller, "REQUEST", req.getId(), "CREATED",
                 origin.name() + " by " + caller.username());
 
-        boolean approveNow = staffCaller && dto.shouldApproveOnCreate();
+        boolean approveNow = staffCaller;
         if (!approveNow) {
             notifications.publish(NotificationEvent.REQUEST_RECEIVED, NotificationContext.create()
                     .customer(customer.getId())

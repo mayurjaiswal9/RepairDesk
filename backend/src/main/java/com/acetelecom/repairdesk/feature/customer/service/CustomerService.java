@@ -47,9 +47,6 @@ public class CustomerService {
         });
 
         String username = deriveUsername(req.username(), mobile);
-        userRepo.findActiveByUsername(username).ifPresent(existing -> {
-            throw conflict("Username already taken", existing);
-        });
 
         boolean generated = providedPassword.isEmpty();
         String rawPassword = generated ? generatePassword() : providedPassword;
@@ -73,11 +70,22 @@ public class CustomerService {
     }
 
     private String deriveUsername(String requested, String mobile) {
-        String base = requested == null ? "" : requested.strip();
-        if (base.isEmpty()) {
-            String digits = mobile.replaceAll("\\D", "");
-            base = digits.isEmpty() ? "c" + UUID.randomUUID().toString().substring(0, 8) : digits;
+        String digits = mobile.replaceAll("\\D", "");
+        String fromMobile = digits.isEmpty()
+                ? "c" + UUID.randomUUID().toString().substring(0, 8)
+                : digits;
+        String asked = requested == null ? "" : requested.strip();
+        if (!asked.isEmpty()) {
+            var taken = userRepo.findActiveByUsername(asked);
+            if (taken.isPresent() && taken.get().getRole() != Role.CUSTOMER) {
+                asked = "";
+            }
         }
+        return unique(asked.isEmpty() ? fromMobile : asked);
+    }
+
+    /** A staff login such as Anita must not become the customer login Anita2, Anita3. */
+    private String unique(String base) {
         String candidate = base;
         int n = 2;
         while (userRepo.findActiveByUsername(candidate).isPresent()) {

@@ -34,6 +34,7 @@ export interface JobSummary {
   status: string;
   priority?: string;
   contactName?: string;
+  contactMobile?: string | null;
   customerUsername?: string;
   customerName?: string | null;
   deviceCategoryName?: string;

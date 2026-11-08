@@ -224,9 +224,11 @@
               </td>
               <td>
                 <div class="two-line">
-                  <div class="primary" [matTooltip]="job.contactName || '—'">{{ job.contactName || '—' }}</div>
-                  <div class="secondary" [matTooltip]="'@' + (job.customerUsername || '')">
-                    {{ job.customerUsername ? '@' + job.customerUsername : '—' }}
+                  <div class="primary" [matTooltip]="job.contactName || job.customerName || '—'">
+                    {{ job.contactName || job.customerName || '—' }}
+                  </div>
+                  <div class="secondary" [matTooltip]="job.contactMobile || ''">
+                    {{ job.contactMobile || '—' }}
                   </div>
                 </div>
               </td>

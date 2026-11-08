@@ -3,12 +3,15 @@ package com.acetelecom.repairdesk.feature.request.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +24,8 @@ import com.acetelecom.repairdesk.common.error.ApiException;
 import com.acetelecom.repairdesk.feature.audit.service.AuditService;
 import com.acetelecom.repairdesk.feature.devicecategory.domain.DeviceCategory;
 import com.acetelecom.repairdesk.feature.devicecategory.repository.DeviceCategoryRepository;
+import com.acetelecom.repairdesk.feature.job.domain.Job;
+import com.acetelecom.repairdesk.feature.job.dto.JobResponse;
 import com.acetelecom.repairdesk.feature.job.repository.JobRepository;
 import com.acetelecom.repairdesk.feature.job.service.JobService;
 import com.acetelecom.repairdesk.feature.location.service.ServiceLocationApplier;
@@ -141,19 +146,22 @@ class RepairRequestServiceTest {
     }
 
     @Test
-    void create_staffAssisted_usesCustomerIdNotCaller() {
+    void create_staffAssisted_createsJobForTheCustomer() {
         UUID ownerId = UUID.randomUUID();
         User owner = new User();
         owner.setId(ownerId);
-        owner.setUsername("anita");
+        owner.setUsername("9123456780");
+        owner.setName("Bhadra Residency");
         owner.setRole(Role.CUSTOMER);
         owner.setStatus(com.acetelecom.repairdesk.feature.user.domain.AccountStatus.ACTIVE);
         User staff = new User();
         staff.setId(staffActor.id());
-        staff.setUsername("staff1");
+        staff.setUsername("Anita3");
+        staff.setRole(Role.STAFF);
         DeviceCategory cat = new DeviceCategory();
         cat.setId(UUID.randomUUID());
-        cat.setName("Mobile Phone");
+        cat.setName("Boom Barrier");
+        AtomicReference<RepairRequest> saved = new AtomicReference<>();
         when(userRepo.findById(staffActor.id())).thenReturn(Optional.of(staff));
         when(userRepo.findById(ownerId)).thenReturn(Optional.of(owner));
         when(categoryRepo.findById(cat.getId())).thenReturn(Optional.of(cat));
@@ -162,21 +170,92 @@ class RepairRequestServiceTest {
         when(requestRepo.save(any())).thenAnswer(inv -> {
             RepairRequest r = inv.getArgument(0);
             r.setId(UUID.randomUUID());
+            saved.set(r);
             return r;
         });
+        when(requestRepo.findById(any())).thenAnswer(inv -> Optional.ofNullable(saved.get()));
+        UUID jobId = UUID.randomUUID();
+        JobResponse created = org.mockito.Mockito.mock(JobResponse.class);
+        when(created.id()).thenReturn(jobId);
+        when(jobService.approve(any(), any(), any(), any())).thenAnswer(inv -> {
+            saved.get().setStatus(RequestStatus.APPROVED);
+            return created;
+        });
+        Job job = new Job();
+        job.setId(jobId);
+        when(jobRepo.findById(jobId)).thenReturn(Optional.of(job));
 
         CreateRequestDto dto = new CreateRequestDto(
-                cat.getId(), "Anita", "9876543210", null,
-                "Samsung", "S23", null, null, null,
-                "Screen cracked after a drop.",
+                cat.getId(), "Bhadra Residency", "9876543210", null,
+                "Magnetic", "6 metre arm", null, null, null,
+                "Arm stays down and vehicles cannot pass.",
                 LocalDate.now().plusDays(1), LocalTime.of(10, 0),
                 ownerId, false, null, null, "WALK_IN", null);
 
         var res = service.create(dto, staffActor);
 
         assertThat(res.customerId()).isEqualTo(ownerId);
+        assertThat(res.customerUsername()).isEqualTo("9123456780");
         assertThat(res.origin().name()).isEqualTo("STAFF_ASSISTED");
-        assertThat(res.referenceNumber()).startsWith("RD-");
+        assertThat(res.status()).isEqualTo(RequestStatus.APPROVED);
+        assertThat(res.jobId()).isEqualTo(jobId);
+        verify(jobService).approve(saved.get().getId(), staffActor, null, null);
+    }
+
+    @Test
+    void create_staffWithoutCustomer_isRejected() {
+        User staff = new User();
+        staff.setId(staffActor.id());
+        staff.setUsername("Anita3");
+        staff.setRole(Role.STAFF);
+        when(userRepo.findById(staffActor.id())).thenReturn(Optional.of(staff));
+        DeviceCategory cat = new DeviceCategory();
+        cat.setId(UUID.randomUUID());
+        CreateRequestDto dto = new CreateRequestDto(
+                cat.getId(), "Bhadra Residency", "9876543210", null,
+                null, null, null, null, null,
+                "Arm stays down and vehicles cannot pass.",
+                LocalDate.now().plusDays(1), LocalTime.of(10, 0),
+                null, true, null, null, "PHONE", null);
+
+        assertThatThrownBy(() -> service.create(dto, staffActor))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("Select the customer");
+        verify(jobService, never()).approve(any(), any(), any(), any());
+    }
+
+    @Test
+    void create_customerApp_staysPending() {
+        User cust = new User();
+        cust.setId(customerActor.id());
+        cust.setUsername("cust1");
+        cust.setRole(Role.CUSTOMER);
+        DeviceCategory cat = new DeviceCategory();
+        cat.setId(UUID.randomUUID());
+        cat.setName("CCTV");
+        when(userRepo.findById(customerActor.id())).thenReturn(Optional.of(cust));
+        when(categoryRepo.findById(cat.getId())).thenReturn(Optional.of(cat));
+        when(jdbc.queryForObject(org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.eq(Long.class))).thenReturn(7L);
+        when(requestRepo.save(any())).thenAnswer(inv -> {
+            RepairRequest r = inv.getArgument(0);
+            r.setId(UUID.randomUUID());
+            return r;
+        });
+
+        CreateRequestDto dto = new CreateRequestDto(
+                cat.getId(), "Meera Rao", "9800001001", null,
+                null, null, null, null, null,
+                "Camera in the lobby has no picture.",
+                LocalDate.now().plusDays(1), LocalTime.of(11, 0),
+                null, true, "HIGH", null, null, null);
+
+        var res = service.create(dto, customerActor);
+
+        assertThat(res.customerId()).isEqualTo(customerActor.id());
+        assertThat(res.status()).isEqualTo(RequestStatus.PENDING_REVIEW);
+        assertThat(res.jobId()).isNull();
+        verify(jobService, never()).approve(any(), any(), any(), any());
     }
 
     // ── Builders ──────────────────────────────────────────────────────────────
