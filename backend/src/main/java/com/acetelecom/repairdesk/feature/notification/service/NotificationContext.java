@@ -47,6 +47,12 @@ public final class NotificationContext {
         return this;
     }
 
+    public NotificationContext contract(UUID id) {
+        this.relatedType = "AMC_CONTRACT";
+        this.relatedId = id;
+        return this;
+    }
+
     public NotificationContext date(String date) {
         this.date = date;
         return this;

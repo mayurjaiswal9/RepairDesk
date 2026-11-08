@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div>
+    <h1 class="display">{{ contractId() ? reference() : 'Add contract' }}</h1>
+    <p class="meta">Choose a customer already in RepairDesk, then record what this contract covers.</p>
+  </div>
+  <a class="ghost-btn" routerLink="/amc">Back to AMC</a>
+</div>
+
+<form class="form-grid" (ngSubmit)="save()">
+  <div class="field wide">
+    <span>Customer</span>
+    @if (customer(); as person) {
+      <p>{{ person.name || person.username }} {{ person.mobile ? '· ' + person.mobile : '' }}</p>
+    } @else {
+      <label class="field">
+        Name or mobile
+        <input [ngModel]="query()" (ngModelChange)="query.set($event)" name="query" />
+      </label>
+      <button type="button" class="ghost-btn" (click)="search()">Find customer</button>
+      <div class="results">
+        @for (person of matches(); track person.id) {
+          <button type="button" (click)="select(person)">
+            {{ person.name || person.username }} · {{ person.mobile }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <label class="field">Site
+    <input [(ngModel)]="site" name="site" required />
+  </label>
+  <label class="field">Visits included
+    <input [(ngModel)]="visitsIncluded" name="visitsIncluded" type="number" min="0" required />
+  </label>
+  <label class="field wide">Equipment covered
+    <textarea [(ngModel)]="equipment" name="equipment" rows="3" required></textarea>
+  </label>
+  <label class="field">Starts
+    <input [(ngModel)]="startsOn" name="startsOn" type="date" required />
+  </label>
+  <label class="field">Ends
+    <input [(ngModel)]="endsOn" name="endsOn" type="date" required />
+  </label>
+  <label class="field">Visits used
+    <input [(ngModel)]="visitsUsed" name="visitsUsed" type="number" min="0" required />
+  </label>
+  <label class="field check">
+    <input [(ngModel)]="labourCovered" name="labourCovered" type="checkbox" />
+    Labour is covered
+  </label>
+  <label class="field check">
+    <input [(ngModel)]="partsCovered" name="partsCovered" type="checkbox" />
+    Parts are covered
+  </label>
+  @if (error()) {
+    <p class="error-text wide">{{ error() }}</p>
+  }
+  <div class="actions wide">
+    <button type="submit" class="primary-btn" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Save contract' }}
+    </button>
+  </div>
+</form>

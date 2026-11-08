@@ -78,6 +78,14 @@ export const NAV_GROUPS: NavGroupDef[] = [
         description: 'Track and manage repair jobs',
       },
       {
+        id: 'amc',
+        label: 'AMC',
+        path: '/amc',
+        icon: 'event_repeat',
+        roles: ['ADMIN', 'STAFF'],
+        description: 'Annual maintenance contracts and renewals',
+      },
+      {
         id: 'appointments',
         label: 'Appointments',
         path: '/appointments',

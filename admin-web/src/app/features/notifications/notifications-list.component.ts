@@ -54,6 +54,8 @@ function recordLink(n: AppNotification): string | null {
     case 'APPOINTMENT':
       // Appointment notifications currently store the job id; job detail hosts the appointment.
       return `/jobs/${n.relatedEntityId}`;
+    case 'AMC_CONTRACT':
+      return `/amc/${n.relatedEntityId}`;
     default:
       return null;
   }

@@ -114,6 +114,9 @@ public class DesktopPushSender {
         if ("JOB".equals(relatedType) || "APPOINTMENT".equals(relatedType)) {
             return "/jobs/" + relatedId;
         }
+        if ("AMC_CONTRACT".equals(relatedType)) {
+            return "/amc/" + relatedId;
+        }
         return "/notifications";
     }
 }

@@ -50,6 +50,23 @@
     <form class="form-shell" [formGroup]="form" [class.readonly]="saving()">
       <section class="section">
         <div class="section-head">
+          <h2>Annual maintenance</h2>
+        </div>
+        <label class="auto-end">
+          <input
+            type="checkbox"
+            [checked]="amcEnabled()"
+            [disabled]="amcSaving()"
+            (change)="setAmc($any($event.target).checked)"
+          />
+          <span>This workshop sells annual maintenance</span>
+        </label>
+        <p class="helper">
+          On unless you turn it off. While it is off, the AMC page, customer contracts, and renewal reminders stay hidden. Repairs stay as they are.
+        </p>
+      </section>
+      <section class="section">
+        <div class="section-head">
           <h2>Business information</h2>
           @if (settingsSavedMark()) {
             <span class="mark saved">Saved</span>

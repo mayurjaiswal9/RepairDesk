@@ -10,6 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
+import { AmcApi } from '../../core/api/amc.api';
 import { SettingsApi, BusinessSettings } from '../../core/api/settings.api';
 import { mapHttpError, MappedApiError } from '../../core/api/api-error';
 import { SessionService } from '../../core/auth/session.service';
@@ -56,6 +57,7 @@ const DEFAULT_CLOSE = '18:00';
 })
 export class BusinessSettingsComponent implements OnInit {
   private readonly api = inject(SettingsApi);
+  private readonly amcApi = inject(AmcApi);
   private readonly session = inject(SessionService);
   private readonly snack = inject(MatSnackBar);
   private readonly fb = inject(FormBuilder);
@@ -65,6 +67,8 @@ export class BusinessSettingsComponent implements OnInit {
   readonly formatAbsolute = formatAbsolute;
 
   readonly state = signal<PageState>('loading');
+  readonly amcEnabled = signal(false);
+  readonly amcSaving = signal(false);
   readonly error = signal<MappedApiError | null>(null);
   readonly saving = signal(false);
   readonly updatedAt = signal<string | null>(null);
@@ -149,6 +153,29 @@ export class BusinessSettingsComponent implements OnInit {
     }
     this.form.valueChanges.subscribe(() => this.revision.update((n) => n + 1));
     this.load();
+    this.amcApi.feature().subscribe({
+      next: (feature) => this.amcEnabled.set(feature.enabled),
+      error: () => undefined,
+    });
+  }
+
+  setAmc(enabled: boolean): void {
+    this.amcSaving.set(true);
+    this.amcApi.setFeature(enabled).subscribe({
+      next: (feature) => {
+        this.amcEnabled.set(feature.enabled);
+        this.amcSaving.set(false);
+        this.snack.open(
+          feature.enabled ? 'Annual maintenance is on' : 'Annual maintenance is off',
+          undefined,
+          { duration: 3000 },
+        );
+      },
+      error: (err) => {
+        this.amcSaving.set(false);
+        this.snack.open(mapHttpError(err).message, undefined, { duration: 4000 });
+      },
+    });
   }
 
   @HostListener('window:beforeunload', ['$event'])

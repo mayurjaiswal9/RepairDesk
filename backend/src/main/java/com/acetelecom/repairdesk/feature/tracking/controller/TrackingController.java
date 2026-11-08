@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.acetelecom.repairdesk.feature.tracking.dto.CustomerLiveTrack;
 import com.acetelecom.repairdesk.feature.tracking.dto.RepairDetail;
 import com.acetelecom.repairdesk.feature.tracking.dto.RepairListItem;
 import com.acetelecom.repairdesk.feature.tracking.service.TrackingService;
@@ -40,6 +41,12 @@ public class TrackingController {
     @GetMapping("/{referenceNumber}")
     public RepairDetail detail(@PathVariable String referenceNumber) {
         return service.detail(referenceNumber, currentUser.get().id());
+    }
+
+    /** Live position of the technician travelling to this customer's job. Idle otherwise. */
+    @GetMapping("/{referenceNumber}/live-track")
+    public CustomerLiveTrack liveTrack(@PathVariable String referenceNumber) {
+        return service.liveTrack(referenceNumber, currentUser.get().id());
     }
 
     @PostMapping("/{referenceNumber}/provide-info")

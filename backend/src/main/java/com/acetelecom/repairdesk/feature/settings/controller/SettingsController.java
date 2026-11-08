@@ -49,6 +49,20 @@ public class SettingsController {
                 body.autoEndDay());
     }
 
+    /** Admin and staff: whether this workshop sells annual maintenance. */
+    @GetMapping("/amc")
+    @Secured({ "ROLE_ADMIN", "ROLE_STAFF" })
+    public AmcFeatureResponse amcFeature() {
+        return new AmcFeatureResponse(service.isAmcEnabled());
+    }
+
+    /** Admin: show or hide the AMC desk, customer contracts, and renewal reminders. */
+    @PutMapping("/amc")
+    @Secured("ROLE_ADMIN")
+    public AmcFeatureResponse updateAmcFeature(@RequestBody AmcFeatureRequest body) {
+        return new AmcFeatureResponse(service.setAmcEnabled(body.enabled()));
+    }
+
     /** Admin: update working hours. */
     @PutMapping("/working-hours")
     @Secured("ROLE_ADMIN")
@@ -74,5 +88,11 @@ public class SettingsController {
 
     record WorkingHoursEntry(int dayOfWeek, boolean isClosed,
             LocalTime openTime, LocalTime closeTime) {
+    }
+
+    public record AmcFeatureResponse(boolean enabled) {
+    }
+
+    public record AmcFeatureRequest(boolean enabled) {
     }
 }

@@ -44,7 +44,7 @@ class BrandingConfig {
   /// empty string to hide the line entirely.
   static const poweredBy = String.fromEnvironment(
     'POWERED_BY',
-    defaultValue: 'Megagon Technologies Pvt Ltd',
+    defaultValue: 'Tezvo Technologies Pvt Limited',
   );
 
   static bool get hasRemoteLogo => logoUrl.trim().isNotEmpty;

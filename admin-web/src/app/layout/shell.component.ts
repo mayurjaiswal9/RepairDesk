@@ -7,6 +7,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { filter } from 'rxjs';
+import { AmcApi } from '../core/api/amc.api';
 import { AuthApi } from '../core/api/auth.api';
 import { MeApi } from '../core/api/me.api';
 import { SessionService } from '../core/auth/session.service';
@@ -34,6 +35,7 @@ const RAIL_KEY = 'repairdesk.admin.sidebarCollapsed';
 })
 export class ShellComponent implements OnInit {
   private readonly session = inject(SessionService);
+  private readonly amcApi = inject(AmcApi);
   private readonly meApi = inject(MeApi);
   private readonly authApi = inject(AuthApi);
   private readonly badge = inject(UnreadBadgeService);
@@ -47,7 +49,14 @@ export class ShellComponent implements OnInit {
   readonly unreadCount = this.badge.count;
   readonly currentUrl = signal(this.router.url);
 
-  readonly groups = computed(() => navGroupsForRole(this.role()));
+  readonly amcEnabled = signal(false);
+  readonly groups = computed(() => {
+    const groups = navGroupsForRole(this.role());
+    if (this.amcEnabled()) return groups;
+    return groups
+      .map((group) => ({ ...group, items: group.items.filter((item) => item.id !== 'amc') }))
+      .filter((group) => group.items.length > 0);
+  });
 
   readonly pageTitle = computed(() => {
     const url = this.currentUrl().split('?')[0];
@@ -88,7 +97,20 @@ export class ShellComponent implements OnInit {
 
   private pollTimer: ReturnType<typeof setInterval> | null = null;
 
+  private refreshAmc(): void {
+    const role = this.role();
+    if (role !== 'ADMIN' && role !== 'STAFF') {
+      this.amcEnabled.set(false);
+      return;
+    }
+    this.amcApi.feature().subscribe({
+      next: (feature) => this.amcEnabled.set(feature.enabled),
+      error: () => this.amcEnabled.set(false),
+    });
+  }
+
   ngOnInit(): void {
+    this.refreshAmc();
     this.meApi.getProfile().subscribe({
       next: (p) => this.session.patchProfile({ name: p.name, username: p.username }),
       error: () => undefined,
@@ -99,7 +121,10 @@ export class ShellComponent implements OnInit {
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((e) => this.currentUrl.set(e.urlAfterRedirects));
+      .subscribe((e) => {
+        this.currentUrl.set(e.urlAfterRedirects);
+        this.refreshAmc();
+      });
 
     this.startUnreadPolling();
     this.desktopAlerts.start();

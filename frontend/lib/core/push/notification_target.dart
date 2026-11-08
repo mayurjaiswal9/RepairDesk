@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/customer_home/presentation/contract_detail_screen.dart';
 import '../../features/customer_home/presentation/repair_detail_screen.dart';
 import '../../features/jobs/presentation/job_detail_screen.dart';
 import '../../features/requests/presentation/request_detail_screen.dart';
@@ -14,6 +15,14 @@ void openNotificationTarget({
 }) {
   final nav = rootNavigatorKey.currentState;
   if (nav == null) return;
+  if (relatedType == 'AMC_CONTRACT' &&
+      relatedId.isNotEmpty &&
+      Roles.normalize(role) == Roles.customer) {
+    nav.push(MaterialPageRoute(
+      builder: (_) => ContractDetailScreen(contractId: relatedId),
+    ));
+    return;
+  }
   if (Roles.normalize(role) == Roles.customer && reference.isNotEmpty) {
     nav.push(MaterialPageRoute(
       builder: (_) => RepairDetailScreen(referenceNumber: reference),

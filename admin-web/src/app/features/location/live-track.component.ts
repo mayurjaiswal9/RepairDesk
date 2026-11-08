@@ -36,13 +36,18 @@ export class LiveTrackComponent implements OnInit {
     const trip = this.trip();
     return trip ? tripPins([trip]) : [];
   });
+  private allowed(): boolean {
+    const role = this.session.role();
+    return role === 'ADMIN' || role === 'STAFF';
+  }
+
   readonly hasTrack = computed(() => {
     const trip = this.trip();
     return !!trip && ((trip.route?.length ?? 0) > 0 || !!trip.start || !!trip.destination);
   });
 
   ngOnInit(): void {
-    if (this.session.role() !== 'ADMIN') {
+    if (!this.allowed()) {
       this.state.set('forbidden');
       return;
     }
@@ -52,7 +57,7 @@ export class LiveTrackComponent implements OnInit {
   }
 
   reload(): void {
-    if (this.session.role() !== 'ADMIN') {
+    if (!this.allowed()) {
       this.state.set('forbidden');
       return;
     }

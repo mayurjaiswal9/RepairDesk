@@ -58,6 +58,42 @@
 
   <div class="detail-layout">
     <div class="main-col">
+      @if (amcEnabled()) {
+        <section class="history-section">
+          <h2>Annual maintenance ({{ contracts().length }})</h2>
+          @if (contracts().length === 0) {
+            <p class="inline-empty">No contracts</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th scope="col">Contract</th>
+                    <th scope="col">Equipment</th>
+                    <th scope="col">Ends</th>
+                    <th scope="col">Stage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (c of contracts(); track c.id) {
+                    <tr>
+                      <td><a class="mono link" [routerLink]="['/amc', c.id]">{{ c.referenceNumber }}</a></td>
+                      <td>{{ c.equipment }}</td>
+                      <td>{{ c.endsOn }}</td>
+                      <td>{{ c.stageLabel }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          @if (canNewRequest()) {
+            <a class="primary-btn" [routerLink]="['/amc/new']" [queryParams]="{ customerId: customerId() }">
+              Add contract
+            </a>
+          }
+        </section>
+      }
       @if (historyState() === 'loading') {
         <section class="history-section" aria-busy="true">
           <div class="skel skel-heading"></div>

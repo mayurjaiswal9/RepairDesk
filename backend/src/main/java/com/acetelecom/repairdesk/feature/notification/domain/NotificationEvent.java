@@ -85,7 +85,31 @@ public enum NotificationEvent {
     DAY_ENDED("Work day ended",
             "The technician is told the day was closed automatically.",
             "Your work day ended automatically at {when}.",
-            false, true, false, false, true, true, true);
+            false, true, false, false, true, true, true),
+    AMC_EXPIRING("Maintenance ending",
+            "The customer is told their annual maintenance is ending.",
+            "Your annual maintenance ends on {date}. Apply for renewal.",
+            true, false, false, false, true, true, false),
+    AMC_RENEWAL_REQUESTED("Renewal requested",
+            "The office is told a customer applied to renew.",
+            "{message} applied to renew {reference}.",
+            false, false, true, true, true, true, true),
+    AMC_RENEWAL_QUOTED("Renewal price ready",
+            "The customer is told a renewal price is ready.",
+            "A renewal price is ready for {reference}.",
+            true, false, false, false, true, true, false),
+    AMC_RENEWAL_CHANGE("Renewal change requested",
+            "The office is told the customer asked for a change.",
+            "{message}",
+            false, false, true, true, true, true, true),
+    AMC_RENEWAL_ACCEPTED("Renewal accepted",
+            "The office is told the customer accepted the renewal.",
+            "{message} accepted the renewal for {reference}.",
+            false, false, true, true, true, true, true),
+    AMC_RENEWED("Maintenance renewed",
+            "The customer is told the new maintenance term.",
+            "Your annual maintenance {reference} now runs until {date}.",
+            true, false, false, false, true, true, false);
 
     private final String label;
     private final String description;
