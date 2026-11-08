@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:intl/intl.dart';
+
 import '../../../shared/theme/app_theme.dart';
 import '../../requests/presentation/new_request_screen.dart';
 import '../data/customer_home_repository.dart';
+import 'contract_detail_screen.dart';
 import 'repair_detail_screen.dart';
 
 final _myRepairsProvider = FutureProvider.autoDispose(
     (ref) => ref.watch(customerHomeRepositoryProvider).myRepairs());
+
+final _myContractsProvider = FutureProvider.autoDispose(
+    (ref) => ref.watch(customerHomeRepositoryProvider).myContracts());
 
 class CustomerHomeScreen extends ConsumerWidget {
   const CustomerHomeScreen({super.key});
@@ -15,10 +21,15 @@ class CustomerHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repairsAsync = ref.watch(_myRepairsProvider);
+    final contractsAsync = ref.watch(_myContractsProvider);
 
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(_myRepairsProvider.future),
+        onRefresh: () {
+          final contracts = ref.refresh(_myContractsProvider.future);
+          final repairs = ref.refresh(_myRepairsProvider.future);
+          return Future.wait([contracts, repairs]);
+        },
         child: repairsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => ListView(
@@ -42,23 +53,48 @@ class CustomerHomeScreen extends ConsumerWidget {
               ),
             ],
           ),
-          data: (items) => items.isEmpty
-              ? _buildEmpty(context)
-              : ListView.separated(
-                  padding: const EdgeInsets.all(AppTheme.spaceM),
-                  itemCount: items.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: AppTheme.spaceS),
-                  itemBuilder: (_, i) => _RepairCard(
-                        item: items[i],
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (_) => RepairDetailScreen(
-                                  referenceNumber:
-                                      items[i].referenceNumber)),
+          data: (items) {
+            final contracts = _contractHeader(context, contractsAsync);
+            return ListView(
+              padding: const EdgeInsets.all(AppTheme.spaceM),
+              children: [
+                if (contracts != null) ...[
+                  contracts,
+                  const SizedBox(height: AppTheme.spaceM),
+                ],
+                if (items.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 48),
+                    child: Column(
+                      children: [
+                        Icon(Icons.build_circle_outlined,
+                            size: 80, color: AppTheme.textSecondary),
+                        SizedBox(height: AppTheme.spaceM),
+                        Text('No repairs yet'),
+                        SizedBox(height: AppTheme.spaceXS),
+                        Text(
+                          'Tap the button below to submit\nyour first repair request.',
+                          style: TextStyle(color: AppTheme.textSecondary),
+                          textAlign: TextAlign.center,
                         ),
+                      ],
+                    ),
+                  )
+                else
+                  for (var i = 0; i < items.length; i++) ...[
+                    if (i > 0) const SizedBox(height: AppTheme.spaceS),
+                    _RepairCard(
+                      item: items[i],
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => RepairDetailScreen(
+                                referenceNumber: items[i].referenceNumber)),
                       ),
-                ),
+                    ),
+                  ],
+              ],
+            );
+          },
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -75,26 +111,95 @@ class CustomerHomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmpty(BuildContext context) {
-    return ListView(
-      children: [
-        const SizedBox(height: 100),
-        Column(
+  Widget? _contractHeader(
+      BuildContext context, AsyncValue<CustomerContracts> contractsAsync) {
+    return contractsAsync.maybeWhen(
+      data: (page) {
+        if (!page.enabled || page.contracts.isEmpty) return null;
+        final expiring = page.contracts
+            .where((contract) => contract.stage == 'EXPIRING')
+            .toList()
+          ..sort((a, b) => a.endsOn.compareTo(b.endsOn));
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.build_circle_outlined,
-                size: 80, color: AppTheme.textSecondary),
-            const SizedBox(height: AppTheme.spaceM),
-            Text('No repairs yet',
-                style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: AppTheme.spaceXS),
-            const Text(
-              'Tap the button below to submit\nyour first repair request.',
-              style: TextStyle(color: AppTheme.textSecondary),
-              textAlign: TextAlign.center,
-            ),
+            if (expiring.isNotEmpty) _RenewalBanner(contract: expiring.first),
+            for (final contract in page.contracts) ...[
+              const SizedBox(height: AppTheme.spaceS),
+              _ContractCard(contract: contract),
+            ],
           ],
+        );
+      },
+      orElse: () => null,
+    );
+  }
+
+}
+
+class _RenewalBanner extends StatelessWidget {
+  const _RenewalBanner({required this.contract});
+  final CustomerContract contract;
+
+  @override
+  Widget build(BuildContext context) {
+    final ends = DateTime.tryParse(contract.endsOn);
+    final when = ends == null
+        ? contract.endsOn
+        : DateFormat('d MMM yyyy').format(ends);
+    return Card(
+      color: const Color(0xFFFFF4E5),
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => ContractDetailScreen(contractId: contract.id),
+        )),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.spaceM),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Your annual maintenance ends on $when. Apply for renewal.'),
+              const SizedBox(height: AppTheme.spaceS),
+              const Text('Apply for renewal',
+                  style: TextStyle(
+                      color: Color(0xFF6B3A00), fontWeight: FontWeight.w600)),
+            ],
+          ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _ContractCard extends StatelessWidget {
+  const _ContractCard({required this.contract});
+  final CustomerContract contract;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => ContractDetailScreen(contractId: contract.id),
+        )),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.spaceM),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(contract.referenceNumber,
+                  style: const TextStyle(
+                      color: AppTheme.primary, fontWeight: FontWeight.bold)),
+              const SizedBox(height: AppTheme.spaceXS),
+              Text(contract.equipment),
+              const SizedBox(height: AppTheme.spaceXS),
+              Text(contract.stageLabel,
+                  style: const TextStyle(color: AppTheme.textSecondary)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MileageApi, JobTravelResponse, TripResponse } from '../../core/api/mileage.api';
@@ -14,7 +15,7 @@ type PanelState = 'loading' | 'ready' | 'hidden' | 'error';
 @Component({
   selector: 'app-job-travel-panel',
   standalone: true,
-  imports: [MatDialogModule, MatSnackBarModule, RouteMapComponent, TripCardComponent],
+  imports: [RouterLink, MatDialogModule, MatSnackBarModule, RouteMapComponent, TripCardComponent],
   template: `
     @if (state() === 'error') {
       <section class="card" aria-labelledby="travel-heading">
@@ -25,12 +26,17 @@ type PanelState = 'loading' | 'ready' | 'hidden' | 'error';
     } @else if (state() === 'ready' && travel()) {
       @let t = travel()!;
       <section class="card" aria-labelledby="travel-heading">
-        <h2 id="travel-heading" class="section-title">
-          Travel
-          @if (t.trips.length) {
-            <span class="count">· {{ km(payableTotal()) }} km</span>
+        <div class="section-head">
+          <h2 id="travel-heading" class="section-title">
+            Travel
+            @if (t.trips.length) {
+              <span class="count">· {{ km(payableTotal()) }} km</span>
+            }
+          </h2>
+          @if (live(); as trip) {
+            <a class="live-link" [routerLink]="['/location/live', trip.technicianId, trip.jobId]">Live Track</a>
           }
-        </h2>
+        </div>
         @if (t.trips.length) {
           <app-route-map [routes]="routes()" [pins]="pins()" [height]="240" />
           <p class="legend">Numbers mark where each trip started · the red pin is the job</p>
@@ -64,7 +70,9 @@ type PanelState = 'loading' | 'ready' | 'hidden' | 'error';
       border-radius: var(--radius-l);
       padding: var(--space-m) var(--space-l);
     }
-    .section-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .section-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .live-link { font-size: 13px; font-weight: 700; color: var(--color-primary); text-decoration: none; }
     .count { font-weight: 600; color: var(--color-text-secondary); }
     .muted, .legend { color: var(--color-text-secondary); font-size: 12px; }
     .muted { margin: 0; }
@@ -96,6 +104,9 @@ export class JobTravelPanelComponent implements OnChanges {
   readonly travel = signal<JobTravelResponse | null>(null);
   readonly routes = computed(() => tripRoutes(this.travel()?.trips ?? []));
   readonly pins = computed(() => tripPins(this.travel()?.trips ?? []));
+  readonly live = computed(() =>
+    (this.travel()?.trips ?? []).find((trip) => trip.status === 'ACTIVE') ?? null,
+  );
   readonly payableTotal = computed(() =>
     (this.travel()?.trips ?? [])
       .filter((t) => t.status !== 'CANCELLED')

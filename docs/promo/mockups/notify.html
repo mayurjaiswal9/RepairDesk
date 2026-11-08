@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Notification sample</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #e7eef6; font-family: "Segoe UI", Helvetica, Arial, sans-serif; }
+    body { display: flex; align-items: center; justify-content: center; }
+    .phone { width: 420px; height: 760px; border-radius: 28px; overflow: hidden; box-shadow: 0 18px 50px rgba(15, 35, 60, 0.28); color: #fff; background: linear-gradient(180deg, #1a2744 0%, #0e1730 55%, #121212 100%); }
+    .status { height: 36px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 18px 6px; font-size: 13px; font-weight: 600; }
+    .clock { margin: 36px 0 4px; text-align: center; font-size: 72px; font-weight: 300; }
+    .date { text-align: center; font-size: 16px; opacity: 0.85; margin-bottom: 28px; }
+    .card { margin: 0 16px 12px; background: rgba(255,255,255,0.94); color: #1a1a1a; border-radius: 22px; padding: 14px; }
+    .row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #3c4043; margin-bottom: 6px; }
+    .dot { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; }
+    .wa { background: #25d366; }
+    .sm { background: #0b57d0; }
+    h2 { font-size: 15px; margin-bottom: 4px; }
+    p { font-size: 14px; line-height: 1.4; color: #3c4043; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status"><span>2:05</span><span>LTE</span></div>
+    <div class="clock">2:05</div>
+    <div class="date">Saturday, 7 November</div>
+    <div class="card">
+      <div class="row"><span class="dot wa">W</span><span>WhatsApp · now</span></div>
+      <h2>ACE Telecom</h2>
+      <p>Work has started on the boom barrier at Gate 2. Ravi Kumar is on the way.</p>
+    </div>
+    <div class="card">
+      <div class="row"><span class="dot sm">S</span><span>Messages · now</span></div>
+      <h2>ACE Telecom</h2>
+      <p>SMS to 98XX1001. Gate 2 visit today, 2:00 pm. Open Ace Smart Care.</p>
+    </div>
+  </div>
+</body>
+</html>

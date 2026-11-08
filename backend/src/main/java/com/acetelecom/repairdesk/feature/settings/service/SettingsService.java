@@ -92,6 +92,18 @@ public class SettingsService {
         return settingsRepo.save(s);
     }
 
+    public boolean isAmcEnabled() {
+        return getSettings().isAmcEnabled();
+    }
+
+    @Transactional
+    public boolean setAmcEnabled(boolean enabled) {
+        BusinessSettings settings = getSettings();
+        settings.setAmcEnabled(enabled);
+        settings.setUpdatedAt(Instant.now());
+        return settingsRepo.save(settings).isAmcEnabled();
+    }
+
     @Transactional
     public List<WorkingHours> updateWorkingHours(List<WorkingHoursUpdate> updates) {
         var existing = workingHoursRepo.findAllByOrderByDayOfWeekAsc();

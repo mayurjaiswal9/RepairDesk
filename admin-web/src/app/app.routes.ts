@@ -76,6 +76,26 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'amc/new',
+        loadComponent: () =>
+          import('./features/amc/amc-form.component').then((m) => m.AmcFormComponent),
+      },
+      {
+        path: 'amc/:id/edit',
+        loadComponent: () =>
+          import('./features/amc/amc-form.component').then((m) => m.AmcFormComponent),
+      },
+      {
+        path: 'amc/:id',
+        loadComponent: () =>
+          import('./features/amc/amc-detail.component').then((m) => m.AmcDetailComponent),
+      },
+      {
+        path: 'amc',
+        loadComponent: () =>
+          import('./features/amc/amc-list.component').then((m) => m.AmcListComponent),
+      },
+      {
         path: 'customers',
         loadComponent: () =>
           import('./features/customers/customers-list.component').then(

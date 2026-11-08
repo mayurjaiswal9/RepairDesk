@@ -1,0 +1,20 @@
+# Local testing profile. Start with: --spring.profiles.active=local-test
+#
+# This file is not loaded for prod, or for the default local profile.
+# DB_URL, DB_USERNAME, and DB_PASSWORD are ignored here on purpose, so a
+# production environment cannot point this profile at Azure.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/repairdesk_local
+    username: repairdesk
+    password: repairdesk
+
+logging:
+  level:
+    com.acetelecom.repairdesk: debug
+
+app:
+  local-seed:
+    # Shared password for the local test staff, technician, and customers.
+    # The admin account keeps app.admin.default-password.
+    password: "Local$1234"

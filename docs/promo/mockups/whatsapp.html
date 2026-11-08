@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>WhatsApp sample</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #e7eef6; font-family: "Segoe UI", Helvetica, Arial, sans-serif; }
+    body { display: flex; align-items: center; justify-content: center; }
+    .phone { width: 420px; height: 760px; background: #0b141a; border-radius: 28px; overflow: hidden; box-shadow: 0 18px 50px rgba(15, 35, 60, 0.28); display: flex; flex-direction: column; color: #111; }
+    .status { height: 36px; color: #fff; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 18px 6px; font-size: 13px; font-weight: 600; }
+    .header { height: 64px; background: #075e54; color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: #128c7e; display: grid; place-items: center; font-weight: 700; flex: none; }
+    .who strong { display: block; font-size: 16px; }
+    .who span { font-size: 12px; opacity: 0.9; }
+    .chat { flex: 1; background: #ece5dd; padding: 16px 14px; }
+    .day { margin: 0 auto 14px; background: #fff; color: #54656f; font-size: 12px; width: fit-content; padding: 5px 12px; border-radius: 8px; }
+    .bubble { background: #fff; border-radius: 10px; padding: 10px 12px 8px; margin: 0 0 12px; font-size: 15px; line-height: 1.4; }
+    .time { display: block; text-align: right; color: #667781; font-size: 11px; margin-top: 6px; }
+    .bar { height: 64px; background: #f0f2f5; display: flex; align-items: center; padding: 0 12px; }
+    .field { flex: 1; background: #fff; border-radius: 22px; height: 40px; display: flex; align-items: center; padding: 0 14px; color: #8696a0; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status"><span>2:04</span><span>LTE</span></div>
+    <div class="header">
+      <div class="avatar">A</div>
+      <div class="who"><strong>ACE Telecom</strong><span>Business account</span></div>
+    </div>
+    <div class="chat">
+      <div class="day">Today</div>
+      <div class="bubble">Your boom barrier visit at Gate 2, Gachibowli is booked for today, 2:00 pm.<span class="time">1:29 pm</span></div>
+      <div class="bubble">Work has started on the boom barrier at Gate 2. Ravi Kumar is on the way. Open Ace Smart Care to follow him.<span class="time">2:04 pm</span></div>
+      <div class="bubble">Reference RD-2026000332. ACE Telecom, Hyderabad.<span class="time">2:04 pm</span></div>
+    </div>
+    <div class="bar"><div class="field">Message</div></div>
+  </div>
+</body>
+</html>

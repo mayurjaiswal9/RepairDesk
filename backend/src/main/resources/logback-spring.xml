@@ -20,7 +20,7 @@
         <logger name="com.acetelecom.repairdesk" level="INFO"/>
     </springProfile>
 
-    <springProfile name="local">
+    <springProfile name="local | local-test">
         <root level="WARN">
             <appender-ref ref="CONSOLE"/>
         </root>

@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div>
+    <h1 class="display">AMC</h1>
+    <p class="meta">Contracts for this workshop. Renewal requests from the app land here.</p>
+  </div>
+  @if (enabled()) {
+    <a class="primary-btn" routerLink="/amc/new">Add contract</a>
+  }
+</div>
+
+@if (loading()) {
+  <p class="meta">Loading contracts…</p>
+} @else if (error()) {
+  <p class="error-text">{{ error() }}</p>
+  <button type="button" class="primary-btn" (click)="load()">Retry</button>
+} @else if (!enabled()) {
+  <div class="panel">
+    <p>Annual maintenance is turned off. Contracts, the customer card, and renewal reminders stay hidden.</p>
+    @if (isAdmin) {
+      <a class="primary-btn" routerLink="/settings">Turn it on in Business Settings</a>
+    } @else {
+      <p class="helper">An administrator can turn it on in Business Settings.</p>
+    }
+  </div>
+} @else {
+  <div class="seg" role="group" aria-label="Contract stage">
+    @for (item of stages; track item.key) {
+      <button type="button" [class.active]="stage() === item.key" (click)="setStage(item.key)">
+        {{ item.label }}
+      </button>
+    }
+  </div>
+  @if (contracts().length === 0) {
+    <p class="meta">No contracts in this stage.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Contract</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Equipment</th>
+            <th scope="col">Ends</th>
+            <th scope="col">Visits</th>
+            <th scope="col">Stage</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of contracts(); track row.id) {
+            <tr>
+              <td><a class="link" [routerLink]="['/amc', row.id]">{{ row.referenceNumber }}</a></td>
+              <td><a class="link" [routerLink]="['/customers', row.customerId]">{{ row.customerName }}</a></td>
+              <td>{{ row.equipment }}</td>
+              <td>{{ row.endsOn }}</td>
+              <td>{{ row.visitsUsed }} of {{ row.visitsIncluded }}</td>
+              <td>{{ row.stageLabel }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

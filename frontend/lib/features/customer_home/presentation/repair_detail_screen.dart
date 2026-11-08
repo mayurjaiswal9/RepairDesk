@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
@@ -12,6 +13,10 @@ import '../data/customer_home_repository.dart';
 final _detailFamily = FutureProvider.autoDispose
     .family<RepairDetail, String>((ref, ref_) =>
         ref.watch(customerHomeRepositoryProvider).repairDetail(ref_));
+
+final _liveFamily = FutureProvider.autoDispose
+    .family<CustomerLiveTrack, String>((ref, reference) =>
+        ref.watch(customerHomeRepositoryProvider).liveTrack(reference));
 
 class RepairDetailScreen extends ConsumerWidget {
   const RepairDetailScreen({super.key, required this.referenceNumber});
@@ -64,6 +69,8 @@ class RepairDetailScreen extends ConsumerWidget {
                       // ── Status banner ──────────────────────────────
                       _StatusBanner(status: detail.friendlyStatus),
                       const SizedBox(height: AppTheme.spaceM),
+
+                      _LiveTrack(referenceNumber: referenceNumber),
 
                       // ── Alerts ─────────────────────────────────────
                       if (detail.infoRequestedMessage != null)
@@ -522,6 +529,125 @@ class _TimelineItem extends StatelessWidget {
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
+
+/// Shown only while a technician is travelling to this customer's job.
+class _LiveTrack extends ConsumerWidget {
+  const _LiveTrack({required this.referenceNumber});
+  final String referenceNumber;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final live = ref.watch(_liveFamily(referenceNumber));
+    return live.maybeWhen(
+      data: (track) {
+        if (!track.travelling) return const SizedBox.shrink();
+        final points = [
+          for (final pair in track.route) LatLng(pair[0], pair[1]),
+        ];
+        final here = track.latitude != null && track.longitude != null
+            ? LatLng(track.latitude!, track.longitude!)
+            : (points.isEmpty ? null : points.last);
+        final dest = track.destinationLatitude != null &&
+                track.destinationLongitude != null
+            ? LatLng(track.destinationLatitude!, track.destinationLongitude!)
+            : null;
+        if (here == null && dest == null && points.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        final target = here ?? dest ?? points.first;
+        final name = (track.technicianName ?? '').trim();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppTheme.spaceM),
+          child: _Section(
+            title: 'Live Track',
+            children: [
+              Text(
+                name.isEmpty
+                    ? 'Your technician is on the way.'
+                    : '$name is on the way.',
+                style: const TextStyle(color: AppTheme.textPrimary),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'This map is only here while the technician is travelling to you.',
+                style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  height: 220,
+                  child: GoogleMap(
+                    initialCameraPosition:
+                        CameraPosition(target: target, zoom: 13),
+                    polylines: {
+                      if (points.length >= 2)
+                        Polyline(
+                          polylineId: const PolylineId('live'),
+                          points: points,
+                          color: AppTheme.primary,
+                          width: 5,
+                        ),
+                    },
+                    markers: {
+                      if (here != null)
+                        Marker(
+                          markerId: const MarkerId('technician'),
+                          position: here,
+                          infoWindow: InfoWindow(
+                            title: name.isEmpty ? 'Technician' : name,
+                          ),
+                        ),
+                      if (dest != null)
+                        Marker(
+                          markerId: const MarkerId('destination'),
+                          position: dest,
+                          icon: BitmapDescriptor.defaultMarkerWithHue(
+                            BitmapDescriptor.hueAzure,
+                          ),
+                          infoWindow: const InfoWindow(title: 'Your site'),
+                        ),
+                    },
+                    myLocationButtonEnabled: false,
+                    zoomControlsEnabled: false,
+                    onMapCreated: (controller) {
+                      final fit = <LatLng>[
+                        ...points,
+                        if (here != null) here,
+                        if (dest != null) dest,
+                      ];
+                      if (fit.length < 2) return;
+                      var south = fit.first.latitude;
+                      var north = south;
+                      var west = fit.first.longitude;
+                      var east = west;
+                      for (final point in fit) {
+                        south = south < point.latitude ? south : point.latitude;
+                        north = north > point.latitude ? north : point.latitude;
+                        west = west < point.longitude ? west : point.longitude;
+                        east = east > point.longitude ? east : point.longitude;
+                      }
+                      controller.moveCamera(
+                        CameraUpdate.newLatLngBounds(
+                          LatLngBounds(
+                            southwest: LatLng(south, west),
+                            northeast: LatLng(north, east),
+                          ),
+                          48,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+      orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
 
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.children});

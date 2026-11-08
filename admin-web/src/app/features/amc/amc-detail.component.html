@@ -1,0 +1,72 @@
+@if (contract(); as row) {
+  <div class="page-header">
+    <div>
+      <h1 class="display">{{ row.referenceNumber }}</h1>
+      <p class="meta">{{ row.customerName }} · {{ row.stageLabel }}</p>
+    </div>
+    <div class="actions">
+      <a class="ghost-btn" routerLink="/amc">Back to AMC</a>
+      @if (!row.supersededById) {
+        <a class="primary-btn" [routerLink]="['/amc', row.id, 'edit']">Edit</a>
+      }
+    </div>
+  </div>
+
+  <div class="split">
+    <dl class="facts panel">
+      <div><dt>Customer</dt><dd><a class="link" [routerLink]="['/customers', row.customerId]">{{ row.customerName }}</a></dd></div>
+      <div><dt>Site</dt><dd>{{ row.site }}</dd></div>
+      <div><dt>Equipment</dt><dd>{{ row.equipment }}</dd></div>
+      <div><dt>Starts</dt><dd>{{ row.startsOn }}</dd></div>
+      <div><dt>Ends</dt><dd>{{ row.endsOn }}</dd></div>
+      <div><dt>Visits</dt><dd>{{ row.visitsUsed }} of {{ row.visitsIncluded }}</dd></div>
+      <div><dt>Labour</dt><dd>{{ row.labourCovered ? 'Covered' : 'Quoted separately' }}</dd></div>
+      <div><dt>Parts</dt><dd>{{ row.partsCovered ? 'Covered' : 'Quoted separately' }}</dd></div>
+      @if (row.renewalNote) {
+        <div><dt>Note</dt><dd>{{ row.renewalNote }}</dd></div>
+      }
+      @if (row.supersededById) {
+        <div><dt>Current term</dt><dd><a class="link" [routerLink]="['/amc', row.supersededById]">Open</a></dd></div>
+      }
+    </dl>
+
+    @if (!row.supersededById && (row.stage === 'RENEWAL_REQUESTED' || row.stage === 'QUOTED' || row.stage === 'ACCEPTED')) {
+      <div class="panel">
+        <h2>Renewal</h2>
+        @if (row.stage === 'RENEWAL_REQUESTED') {
+          <label class="field">Note for the customer
+            <textarea [(ngModel)]="note" name="note" rows="3"></textarea>
+          </label>
+          <button type="button" class="primary-btn" [disabled]="busy()" (click)="quote()">Send price</button>
+        }
+        <h2>New term</h2>
+        <label class="field">Starts
+          <input [(ngModel)]="startsOn" name="startsOn" type="date" />
+        </label>
+        <label class="field">Ends
+          <input [(ngModel)]="endsOn" name="endsOn" type="date" />
+        </label>
+        <label class="field">Visits included
+          <input [(ngModel)]="visitsIncluded" name="visitsIncluded" type="number" min="0" />
+        </label>
+        <label class="check">
+          <input [(ngModel)]="labourCovered" name="labour" type="checkbox" />
+          Labour is covered
+        </label>
+        <label class="check">
+          <input [(ngModel)]="partsCovered" name="parts" type="checkbox" />
+          Parts are covered
+        </label>
+        <button type="button" class="primary-btn" [disabled]="busy()" (click)="confirm()">Confirm renewal</button>
+        @if (error()) {
+          <p class="error-text">{{ error() }}</p>
+        }
+      </div>
+    }
+  </div>
+} @else if (error()) {
+  <p class="error-text">{{ error() }}</p>
+  <a class="ghost-btn" routerLink="/amc">Back to AMC</a>
+} @else {
+  <p class="meta">Loading contract…</p>
+}

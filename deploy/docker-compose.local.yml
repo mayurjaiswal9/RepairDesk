@@ -1,0 +1,22 @@
+# Local RepairDesk database for the local-test profile.
+# The prod compose file does not use this database, port, or volume.
+services:
+  postgres:
+    image: postgres:16
+    container_name: repairdesk-postgres-local
+    environment:
+      POSTGRES_USER: repairdesk
+      POSTGRES_PASSWORD: repairdesk
+      POSTGRES_DB: repairdesk_local
+    ports:
+      - "5433:5432"
+    volumes:
+      - repairdesk_local_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repairdesk -d repairdesk_local"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  repairdesk_local_pg:

@@ -79,7 +79,7 @@ public class TripViews {
     }
 
     /** Cleaned points, simplified for drawing. */
-    List<double[]> route(JobTrip trip) {
+    public List<double[]> route(JobTrip trip) {
         List<TripPoint> stored = points.findByTripIdOrderByRecordedAtAsc(trip.getId());
         TripDistanceCalculator.Result result = TripDistanceCalculator.calculate(
                 startFix(trip), fixes(stored), endFix(trip), TripDistanceCalculator::straightLineGap);

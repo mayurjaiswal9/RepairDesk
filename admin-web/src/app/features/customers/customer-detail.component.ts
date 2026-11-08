@@ -7,6 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { AmcApi } from '../../core/api/amc.api';
+import { AmcContract } from '../../core/api/amc.api';
 import { CustomersApi } from '../../core/api/customers.api';
 import { mapHttpError, MappedApiError } from '../../core/api/api-error';
 import { SessionService } from '../../core/auth/session.service';
@@ -67,6 +69,7 @@ function accountStatusLabel(status: string): string {
 })
 export class CustomerDetailComponent implements OnInit {
   private readonly api = inject(CustomersApi);
+  private readonly amcApi = inject(AmcApi);
   private readonly session = inject(SessionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -88,6 +91,8 @@ export class CustomerDetailComponent implements OnInit {
   readonly profile = signal<UserProfile | null>(null);
   readonly requests = signal<RepairRequestSummary[]>([]);
   readonly jobs = signal<JobSummary[]>([]);
+  readonly amcEnabled = signal(false);
+  readonly contracts = signal<AmcContract[]>([]);
   readonly profileError = signal<MappedApiError | null>(null);
   readonly historyError = signal<MappedApiError | null>(null);
 
@@ -145,6 +150,7 @@ export class CustomerDetailComponent implements OnInit {
       }
       this.loadProfile();
       this.loadHistory();
+      this.loadContracts(id);
     });
   }
 
@@ -203,6 +209,19 @@ export class CustomerDetailComponent implements OnInit {
           void this.router.navigate(['/customers'], { queryParams: this.returnQuery() });
         }
       });
+  }
+
+  private loadContracts(customerId: string): void {
+    this.amcApi.list(undefined, customerId).subscribe({
+      next: (page) => {
+        this.amcEnabled.set(page.enabled);
+        this.contracts.set(page.contracts);
+      },
+      error: () => {
+        this.amcEnabled.set(false);
+        this.contracts.set([]);
+      },
+    });
   }
 
   private loadProfile(): void {

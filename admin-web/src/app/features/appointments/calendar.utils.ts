@@ -65,15 +65,15 @@ export function formatRangeLabel(view: CalView, days: Date[]): string {
     });
   }
   const a = days[0];
-  const b = days[6];
-  const sameMonth = a.getMonth() === b.getMonth();
+  const b = days[days.length - 1];
+  const sameMonth = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+  if (sameMonth) {
+    const monthYear = a.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+    return `${a.getDate()}\u2013${b.getDate()} ${monthYear}`;
+  }
   const left = a.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-  const right = b.toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: sameMonth ? undefined : 'short',
-    year: 'numeric',
-  });
-  return `${left} – ${right}`;
+  const right = b.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return `${left} \u2013 ${right}`;
 }
 
 export function buildDayColumns(

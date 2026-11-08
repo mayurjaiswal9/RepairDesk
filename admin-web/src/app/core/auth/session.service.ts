@@ -92,11 +92,16 @@ export class SessionService {
     if (path.startsWith('/staff') || path.startsWith('/catalog') || path.startsWith('/settings')) {
       return role === 'ADMIN';
     }
-    if (path.startsWith('/customers')) {
+    if (path.startsWith('/customers') || path.startsWith('/amc')) {
       return role === 'ADMIN' || role === 'STAFF';
     }
     if (path.startsWith('/mileage') || path.startsWith('/milage')) {
       return role === 'ADMIN';
+    }
+    // The location history board stays with administrators. Live Track of a
+    // technician who is travelling is for administrators and staff.
+    if (path.startsWith('/location/live')) {
+      return role === 'ADMIN' || role === 'STAFF';
     }
     if (path.startsWith('/location')) {
       return role === 'ADMIN';

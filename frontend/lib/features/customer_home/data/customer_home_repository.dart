@@ -60,6 +60,75 @@ class CustomerHomeRepository {
     }
   }
 
+  /// The technician on the way to this repair. Idle when they are not travelling.
+  Future<CustomerLiveTrack> liveTrack(String referenceNumber) async {
+    try {
+      final res = await _dio
+          .get<Map<String, dynamic>>('/me/repairs/$referenceNumber/live-track');
+      return CustomerLiveTrack.fromJson(res.data!);
+    } on DioException catch (e) {
+      throw e.error is AppException ? e.error as AppException : AppException.fromDioError(e);
+    }
+  }
+
+  Future<CustomerContracts> myContracts() async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>('/me/amc');
+      return CustomerContracts.fromJson(res.data!);
+    } on DioException catch (e) {
+      throw e.error is AppException
+          ? e.error as AppException
+          : AppException.fromDioError(e);
+    }
+  }
+
+  Future<CustomerContract> contract(String id) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>('/me/amc/$id');
+      return CustomerContract.fromJson(res.data!);
+    } on DioException catch (e) {
+      throw e.error is AppException
+          ? e.error as AppException
+          : AppException.fromDioError(e);
+    }
+  }
+
+  Future<CustomerContract> renewContract(String id) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>('/me/amc/$id/renew');
+      return CustomerContract.fromJson(res.data!);
+    } on DioException catch (e) {
+      throw e.error is AppException
+          ? e.error as AppException
+          : AppException.fromDioError(e);
+    }
+  }
+
+  Future<CustomerContract> acceptRenewal(String id) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>('/me/amc/$id/accept');
+      return CustomerContract.fromJson(res.data!);
+    } on DioException catch (e) {
+      throw e.error is AppException
+          ? e.error as AppException
+          : AppException.fromDioError(e);
+    }
+  }
+
+  Future<CustomerContract> changeRenewal(String id, String note) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        '/me/amc/$id/change',
+        data: {'note': note},
+      );
+      return CustomerContract.fromJson(res.data!);
+    } on DioException catch (e) {
+      throw e.error is AppException
+          ? e.error as AppException
+          : AppException.fromDioError(e);
+    }
+  }
+
   Future<void> provideInfo(String referenceNumber, String message) async {
     try {
       await _dio.post<void>(
@@ -70,6 +139,71 @@ class CustomerHomeRepository {
       throw e.error is AppException ? e.error as AppException : AppException.fromDioError(e);
     }
   }
+}
+
+class CustomerContracts {
+  final bool enabled;
+  final List<CustomerContract> contracts;
+
+  const CustomerContracts({required this.enabled, required this.contracts});
+
+  factory CustomerContracts.fromJson(Map<String, dynamic> json) =>
+      CustomerContracts(
+        enabled: json['enabled'] as bool? ?? false,
+        contracts: (json['contracts'] as List<dynamic>? ?? [])
+            .cast<Map<String, dynamic>>()
+            .map(CustomerContract.fromJson)
+            .toList(),
+      );
+}
+
+class CustomerContract {
+  final String id;
+  final String referenceNumber;
+  final String site;
+  final String equipment;
+  final String startsOn;
+  final String endsOn;
+  final int visitsIncluded;
+  final int visitsUsed;
+  final bool labourCovered;
+  final bool partsCovered;
+  final String stage;
+  final String stageLabel;
+  final String? renewalNote;
+
+  const CustomerContract({
+    required this.id,
+    required this.referenceNumber,
+    required this.site,
+    required this.equipment,
+    required this.startsOn,
+    required this.endsOn,
+    required this.visitsIncluded,
+    required this.visitsUsed,
+    required this.labourCovered,
+    required this.partsCovered,
+    required this.stage,
+    required this.stageLabel,
+    this.renewalNote,
+  });
+
+  factory CustomerContract.fromJson(Map<String, dynamic> json) =>
+      CustomerContract(
+        id: json['id'] as String,
+        referenceNumber: json['referenceNumber'] as String,
+        site: json['site'] as String? ?? '',
+        equipment: json['equipment'] as String? ?? '',
+        startsOn: json['startsOn'] as String? ?? '',
+        endsOn: json['endsOn'] as String? ?? '',
+        visitsIncluded: (json['visitsIncluded'] as num?)?.toInt() ?? 0,
+        visitsUsed: (json['visitsUsed'] as num?)?.toInt() ?? 0,
+        labourCovered: json['labourCovered'] as bool? ?? false,
+        partsCovered: json['partsCovered'] as bool? ?? false,
+        stage: json['stage'] as String? ?? '',
+        stageLabel: json['stageLabel'] as String? ?? '',
+        renewalNote: json['renewalNote'] as String?,
+      );
 }
 
 class RepairDetail {
@@ -121,6 +255,52 @@ class RepairDetail {
         submittedAt: json['submittedAt'] as String?,
         updatedAt: json['updatedAt'] as String?,
       );
+}
+
+class CustomerLiveTrack {
+  final bool travelling;
+  final String? technicianName;
+  final double? latitude;
+  final double? longitude;
+  final double? destinationLatitude;
+  final double? destinationLongitude;
+  final List<List<double>> route;
+
+  const CustomerLiveTrack({
+    required this.travelling,
+    this.technicianName,
+    this.latitude,
+    this.longitude,
+    this.destinationLatitude,
+    this.destinationLongitude,
+    required this.route,
+  });
+
+  factory CustomerLiveTrack.fromJson(Map<String, dynamic> json) {
+    final raw = json['route'];
+    final route = <List<double>>[];
+    if (raw is List) {
+      for (final point in raw) {
+        if (point is List && point.length >= 2) {
+          route.add([(point[0] as num).toDouble(), (point[1] as num).toDouble()]);
+        }
+      }
+    }
+    double? numOf(String key) {
+      final value = json[key];
+      return value is num ? value.toDouble() : null;
+    }
+
+    return CustomerLiveTrack(
+      travelling: json['travelling'] as bool? ?? false,
+      technicianName: json['technicianName'] as String?,
+      latitude: numOf('latitude'),
+      longitude: numOf('longitude'),
+      destinationLatitude: numOf('destinationLatitude'),
+      destinationLongitude: numOf('destinationLongitude'),
+      route: route,
+    );
+  }
 }
 
 class StatusHistoryItem {

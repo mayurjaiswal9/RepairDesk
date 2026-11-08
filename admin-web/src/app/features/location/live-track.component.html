@@ -7,7 +7,7 @@
 @if (state() === 'forbidden') {
   <div class="state-panel" role="alert">
     <h1 class="display">Restricted</h1>
-    <p>Live Track is for administrators.</p>
+    <p>Live Track is for administrators and staff.</p>
     <a routerLink="/location" class="primary-btn">Back to locations</a>
   </div>
 } @else {
@@ -22,7 +22,7 @@
             <a [routerLink]="['/jobs', jobId()]">{{ jobReference() || 'Job' }}</a>
           }
         } @else {
-          The travelling technician’s current trip. Hit Refresh to update the map.
+          Administrators and staff. The line is this trip only, while the technician is travelling. Hit Refresh to update the map.
         }
       </p>
     </div>

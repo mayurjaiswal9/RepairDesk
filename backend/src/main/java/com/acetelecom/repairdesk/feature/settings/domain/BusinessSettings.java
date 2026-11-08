@@ -56,6 +56,10 @@ public class BusinessSettings implements CompanyScoped {
     @Column(name = "auto_end_day", nullable = false)
     private boolean autoEndDay = true;
 
+    /** When true, this workshop sells annual maintenance and the AMC desk is available. */
+    @Column(name = "amc_enabled", nullable = false)
+    private boolean amcEnabled = true;
+
     @Column(name = "shop_lat")
     private Double shopLat;
 

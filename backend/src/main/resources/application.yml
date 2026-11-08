@@ -98,6 +98,8 @@ logging:
     org.springframework.web.client: warn
 
 ---
+# Developer logging only. Test users and the local database live in the
+# local-test profile (application-local-test.yml), which prod never loads.
 spring:
   config:
     activate:
