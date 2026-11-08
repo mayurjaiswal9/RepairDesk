@@ -242,12 +242,14 @@
             <dt>Contact</dt>
             <dd>{{ d.contactName || '—' }}</dd>
           </div>
-          <div class="kv-row">
-            <dt>Username</dt>
-            <dd>
-              <a class="text-link" [routerLink]="['/customers', d.customerId]">{{ '@' + d.customerUsername }}</a>
-            </dd>
-          </div>
+          @if (d.customerRole === 'CUSTOMER') {
+            <div class="kv-row">
+              <dt>Account</dt>
+              <dd>
+                <a class="text-link" [routerLink]="['/customers', d.customerId]">Open customer</a>
+              </dd>
+            </div>
+          }
           <div class="kv-row">
             <dt>Mobile</dt>
             <dd>{{ d.contactMobile || '—' }}</dd>

@@ -37,7 +37,8 @@ public record JobResponse(
         Instant createdAt,
         Instant updatedAt,
         long version,
-        ServiceLocationDto serviceLocation) {
+        ServiceLocationDto serviceLocation,
+        String customerRole) {
 
     public static JobResponse from(Job j) {
         return new JobResponse(
@@ -68,6 +69,7 @@ public record JobResponse(
                 j.getCreatedAt(),
                 j.getUpdatedAt() != null ? j.getUpdatedAt() : j.getCreatedAt(),
                 j.getVersion(),
-                ServiceLocationDto.from(j.getServiceLocation()));
+                ServiceLocationDto.from(j.getServiceLocation()),
+                j.getCustomer().getRole() == null ? null : j.getCustomer().getRole().name());
     }
 }

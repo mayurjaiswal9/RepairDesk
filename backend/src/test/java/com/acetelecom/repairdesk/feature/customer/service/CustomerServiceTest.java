@@ -67,6 +67,24 @@ class CustomerServiceTest {
     }
 
     @Test
+    void createWalkIn_staffUsername_usesMobileInstead() {
+        User staff = new User();
+        staff.setId(UUID.randomUUID());
+        staff.setUsername("Anita");
+        staff.setRole(Role.STAFF);
+        staff.setStatus(AccountStatus.ACTIVE);
+        when(userRepo.findActiveByMobile(anyString())).thenReturn(Optional.empty());
+        when(userRepo.findActiveByUsername("Anita")).thenReturn(Optional.of(staff));
+        when(userRepo.findActiveByUsername("9123456780")).thenReturn(Optional.empty());
+
+        var res = service.createWalkIn(
+                new CreateCustomerRequest("Bhadra Residency", "91234 56780", "Anita", null));
+
+        assertThat(res.username()).isEqualTo("9123456780");
+        assertThat(res.name()).isEqualTo("Bhadra Residency");
+    }
+
+    @Test
     void createWalkIn_duplicateMobile_includesExistingId() {
         User existing = new User();
         existing.setId(UUID.randomUUID());

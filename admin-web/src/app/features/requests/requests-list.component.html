@@ -190,7 +190,7 @@
               <td>
                 <div class="two-line">
                   <div class="primary" [matTooltip]="row.contactName || '—'">{{ row.contactName || '—' }}</div>
-                  <div class="secondary" [matTooltip]="'@' + row.customerUsername">{{ '@' + row.customerUsername }}</div>
+                  <div class="secondary" [matTooltip]="row.contactMobile || ''">{{ row.contactMobile || '—' }}</div>
                 </div>
               </td>
               <td>

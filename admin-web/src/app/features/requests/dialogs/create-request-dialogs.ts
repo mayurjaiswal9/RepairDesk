@@ -160,6 +160,30 @@ export class GeneratedPasswordDialogComponent {
 }
 
 @Component({
+  selector: 'app-open-job-dialog',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule],
+  template: `
+    <h2 mat-dialog-title>Job {{ data.referenceNumber }} is ready</h2>
+    <mat-dialog-content>
+      <p class="body">Open the job now to assign a technician.</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" [mat-dialog-close]="false">Not now</button>
+      <button mat-flat-button color="primary" type="button" [mat-dialog-close]="true">
+        Open job
+      </button>
+    </mat-dialog-actions>
+  `,
+  styles: `
+    .body { margin: 0; max-width: 380px; }
+  `,
+})
+export class OpenJobDialogComponent {
+  readonly data = inject<{ referenceNumber: string }>(MAT_DIALOG_DATA);
+}
+
+@Component({
   selector: 'app-create-approve-dialog',
   standalone: true,
   imports: [

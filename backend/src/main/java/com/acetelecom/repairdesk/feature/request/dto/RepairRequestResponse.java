@@ -45,7 +45,8 @@ public record RepairRequestResponse(
         UUID jobId,
         JobStatus jobStatus,
         String assignedTechnicianName,
-        ServiceLocationDto serviceLocation) {
+        ServiceLocationDto serviceLocation,
+        String customerRole) {
 
     /** @param job the Job created on approval (1:1), or null if not yet approved. */
     public static RepairRequestResponse from(RepairRequest r, Job job) {
@@ -81,6 +82,7 @@ public record RepairRequestResponse(
                 job != null ? job.getStatus() : null,
                 job != null && job.getAssignedTechnician() != null
                         ? job.getAssignedTechnician().getName() : null,
-                ServiceLocationDto.from(r.getServiceLocation()));
+                ServiceLocationDto.from(r.getServiceLocation()),
+                r.getCustomer().getRole() == null ? null : r.getCustomer().getRole().name());
     }
 }

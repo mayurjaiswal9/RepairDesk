@@ -21,7 +21,8 @@ public record JobSummary(
         Instant createdAt,
         Instant updatedAt,
         String serviceCity,
-        String serviceLandmark) {
+        String serviceLandmark,
+        String contactMobile) {
 
     public static JobSummary from(Job j) {
         return new JobSummary(
@@ -38,6 +39,7 @@ public record JobSummary(
                 j.getCreatedAt(),
                 j.getUpdatedAt() != null ? j.getUpdatedAt() : j.getCreatedAt(),
                 j.getServiceLocation() == null ? null : j.getServiceLocation().getCity(),
-                j.getServiceLocation() == null ? null : j.getServiceLocation().getLandmark());
+                j.getServiceLocation() == null ? null : j.getServiceLocation().getLandmark(),
+                j.getContactMobile());
     }
 }

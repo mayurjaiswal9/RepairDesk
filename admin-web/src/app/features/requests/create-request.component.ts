@@ -26,9 +26,9 @@ import {
 } from '../../core/models/request.models';
 import { SchedulingConfig, nextShopSlot } from '../../core/models/scheduling.models';
 import {
-  CreateApproveDialogComponent,
   GeneratedPasswordDialogComponent,
   NewCustomerDialogComponent,
+  OpenJobDialogComponent,
 } from './dialogs/create-request-dialogs';
 
 const MOBILE_PATTERN = /^\+?[0-9 \-]{8,15}$/;
@@ -352,12 +352,8 @@ export class CreateRequestComponent implements OnInit {
     void this.router.navigateByUrl(this.session.role() === 'STAFF' ? '/dashboard' : '/requests');
   }
 
-  saveForReview(): void {
-    this.submit(false);
-  }
-
-  createRequest(): void {
-    this.submit(false);
+  createJob(): void {
+    this.submit(true, 'NORMAL');
   }
 
   private serviceLocation(v: {
@@ -426,21 +422,6 @@ export class CreateRequestComponent implements OnInit {
     this.pinSource.set('MANUAL_PIN');
   }
 
-  createAndApprove(): void {
-    const c = this.customer();
-    if (!c || !this.canSubmit()) return;
-    this.dialog
-      .open(CreateApproveDialogComponent, {
-        width: '480px',
-        data: { customerName: c.name?.trim() || c.username },
-      })
-      .afterClosed()
-      .subscribe((res: { priority: Priority; note?: string } | undefined) => {
-        if (!res) return;
-        this.submit(true, res.priority, res.note);
-      });
-  }
-
   private submit(approve: boolean, priority?: Priority, note?: string): void {
     const owner = this.customer();
     if (!owner) {
@@ -499,18 +480,25 @@ export class CreateRequestComponent implements OnInit {
       .subscribe({
         next: (created) => {
           const ref = created.referenceNumber;
-          if (approve && created.jobId) {
-            this.snack.open(`${ref} approved · job created`, 'OK', { duration: 4000 });
-            void this.router.navigate(['/jobs', created.jobId]);
+          if (created.jobId) {
+            this.dialog
+              .open(OpenJobDialogComponent, {
+                width: '440px',
+                disableClose: true,
+                data: { referenceNumber: ref },
+              })
+              .afterClosed()
+              .subscribe((open: boolean | undefined) => {
+                if (open) {
+                  void this.router.navigate(['/jobs', created.jobId]);
+                  return;
+                }
+                void this.router.navigate(['/jobs']);
+              });
             return;
           }
           this.snack.open(`${ref} created`, 'OK', { duration: 4000 });
-          const role = this.session.role();
-          if (role === 'ADMIN') {
-            void this.router.navigate(['/requests', created.id]);
-          } else {
-            void this.router.navigate(['/customers', owner.id]);
-          }
+          void this.router.navigate(['/requests', created.id]);
         },
         error: (err) => {
           const mapped = mapHttpError(err);

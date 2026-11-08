@@ -57,7 +57,7 @@
                   {{ displayName(c) }}
                   <span class="chip-status chip-success">Active</span>
                 </div>
-                <div class="meta">{{ '@' + c.username }} · {{ c.mobile }}</div>
+                <div class="meta">{{ c.mobile }}</div>
               </div>
               <button type="button" class="ghost-btn" (click)="changeCustomer()">Change</button>
             </div>
@@ -75,7 +75,7 @@
                   <button type="button" (click)="selectCustomer(row)">
                     <div class="s-name">{{ displayName(row) }}</div>
                     <div class="s-meta">
-                      {{ '@' + row.username }} · {{ row.mobile }}
+                      {{ row.mobile }}
                       @if (row.repairCount != null) {
                         · {{ row.repairCount }} previous
                       }
@@ -279,8 +279,8 @@
           <div class="rail-card">
             <h3>Next</h3>
             <p class="next-note">
-              After this request is created you can review it, then schedule and assign a technician.
-              Those steps are not on this screen.
+              Creating this request also accepts it and opens a job.
+              You can assign a technician on the job page.
             </p>
           </div>
         </aside>
@@ -290,23 +290,15 @@
 
   <div class="sticky-foot">
     <p class="foot-hint">
-      Create the request first. Schedule and assign come next.
-      @if (isAdmin()) {
-        <button type="button" class="text-btn" (click)="createAndApprove()" [disabled]="!canSubmit()">
-          Create and approve
-        </button>
-      }
+      This accepts the request and creates the job. Assign the technician on the job page.
     </p>
     <div class="foot-actions">
       <button type="button" class="ghost-btn" (click)="cancel()" [disabled]="submitting()">Cancel</button>
-      <button type="button" class="ghost-btn" (click)="saveForReview()" [disabled]="!canSubmit()">
-        Save for review
-      </button>
-      <button type="button" class="primary-btn" (click)="createRequest()" [disabled]="!canSubmit()">
+      <button type="button" class="primary-btn" (click)="createJob()" [disabled]="!canSubmit()">
         @if (submitting()) {
           <mat-spinner diameter="18"></mat-spinner>
         }
-        Create request →
+        Create job →
       </button>
     </div>
   </div>

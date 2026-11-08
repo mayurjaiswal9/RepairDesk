@@ -18,6 +18,7 @@ export interface JobDetail {
   customerId: string;
   customerUsername: string;
   customerName?: string | null;
+  customerRole?: string | null;
   deviceCategoryId: string;
   deviceCategoryName: string;
   contactName?: string | null;
