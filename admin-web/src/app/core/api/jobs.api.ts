@@ -23,6 +23,9 @@ export interface JobListQuery {
 
 export interface OpenJobCarryover {
   days: { date: string; count: number }[];
+  count: number;
+  olderThanDays: number;
+  through: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

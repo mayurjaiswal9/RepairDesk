@@ -10,5 +10,6 @@ public record RepairListItem(
         String deviceCategoryName,
         String friendlyStatus,
         Instant submittedAt,
-        Instant updatedAt) {
+        Instant updatedAt,
+        boolean showStatus) {
 }

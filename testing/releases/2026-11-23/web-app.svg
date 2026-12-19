@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="980" viewBox="0 0 1100 980" role="img" aria-labelledby="title desc">
+  <title id="title">Web app release notes - 23 Nov 2026</title>
+  <desc id="desc">Admin portal changes for customer app settings and quotation requests.</desc>
+  <rect width="1100" height="980" fill="#F6FAFF"/>
+  <rect width="1100" height="8" fill="#1552CC"/>
+  <foreignObject x="0" y="8" width="1100" height="972">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;height:972px;padding:36px 56px 48px;font-family:Segoe UI,Inter,sans-serif;color:#1B2A41;background:#F6FAFF;">
+      <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#1552CC;font-weight:600;">RepairDesk | Web app</div>
+      <h1 style="margin:8px 0 0;font-size:36px;line-height:1.15;font-weight:650;color:#14306E;">23 Nov 2026</h1>
+      <p style="margin:14px 0 0;font-size:16px;line-height:1.5;color:#3D4F68;">Deployed to the dev portal. Customer App / Portal Settings and quotation requests. The site bundle in this folder is admin-web.zip.</p>
+      <h2 style="margin:32px 0 12px;font-size:18px;color:#14306E;">Features</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Customer App / Portal Settings is for administrators. It has Customer actions, Customer visibility, Customer notifications, and quotation device types.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Service history is described as completed visits in the customer app. Payments and feedback are stored switches and have no customer screen yet.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Quotation requests is in the sidebar for administrators and staff. The page lists submitted requests. It does not approve or price them.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Staff who open Customer App / Portal Settings are turned away.</div>
+      </div>
+      <h2 style="margin:28px 0 12px;font-size:18px;color:#14306E;">Not in this portal change</h2>
+      <div style="background:#E8F1FD;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.45;">Customers do not get a website. Service history is on the phone. Technician start and close stay on the phone.</div>
+    </div>
+  </foreignObject>
+</svg>

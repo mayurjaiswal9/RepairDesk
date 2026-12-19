@@ -1,15 +1,14 @@
 import 'package:firebase_core/firebase_core.dart';
 
-/// Fill these from the Firebase console for the Android app
-/// `com.acetelecom.repairdesk`, then set [configured] to true.
-/// Until then the phone inbox still works and system alerts are skipped.
+/// Android client settings for com.acetelecom.repairdesk.
+/// System popups stay off until [configured] is true.
 class FirebasePushOptions {
-  static const configured = false;
+  static const configured = true;
 
   static const FirebaseOptions options = FirebaseOptions(
-    apiKey: 'replace-me',
-    appId: 'replace-me',
-    messagingSenderId: 'replace-me',
-    projectId: 'replace-me',
+    apiKey: 'AIzaSyBybavFYB8I89qpWTB9ZdpSoE4A13l9Ppw',
+    appId: '1:646600807148:android:7122da864eef03a3a70bc9',
+    messagingSenderId: '646600807148',
+    projectId: 'tezvoflow',
   );
 }

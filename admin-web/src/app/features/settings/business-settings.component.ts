@@ -139,7 +139,9 @@ export class BusinessSettingsComponent implements OnInit {
       if (bizChanged) parts.push('Business information');
       if (schedChanged) parts.push('Scheduling');
       if (endChanged) parts.push('Working hours');
-      if (!bizChanged && !schedChanged && !endChanged) parts.push('Business information');
+      if (!bizChanged && !schedChanged && !endChanged) {
+        parts.push('Business information');
+      }
     }
     if (this.hoursDirty()) parts.push('Working hours');
     if (!parts.length) return '';

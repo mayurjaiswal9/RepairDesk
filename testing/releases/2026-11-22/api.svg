@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1480" viewBox="0 0 1100 1480" role="img" aria-labelledby="title desc">
+  <title id="title">API technical details  -  22 Nov 2026</title>
+  <desc id="desc">API modifications for the RepairDesk 22 Nov 2026 release, including customer create and travel watch.</desc>
+  <rect width="1100" height="1480" fill="#F6FAFF"/>
+  <rect width="1100" height="8" fill="#1552CC"/>
+  <foreignObject x="0" y="8" width="1100" height="1472">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;height:1472px;padding:36px 56px 48px;font-family:Segoe UI,Inter,sans-serif;color:#1B2A41;background:#F6FAFF;">
+      <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#1552CC;font-weight:600;">RepairDesk  |  API</div>
+      <h1 style="margin:8px 0 0;font-size:36px;line-height:1.15;font-weight:650;color:#14306E;">Technical details  |  22 Nov 2026</h1>
+      <p style="margin:14px 0 0;font-size:16px;line-height:1.5;color:#3D4F68;">Changes on ace-telecom after commit 55ea1a2. Database migrations are V30 and V31. Deployed as image 1.1.27-dev, revision repairdesk-api-dev--0000036. Health is Healthy and ping returned 200. The jar in this folder is repairdesk-api-1.1.27-dev.jar. The image update did not change container environment variables.</p>
+
+      <h2 style="margin:32px 0 12px;font-size:18px;color:#14306E;">Customer create</h2>
+      <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:16px 18px;font-size:15px;line-height:1.5;">
+        <p style="margin:0 0 10px;"><b>POST /customers</b> still creates a walk-in customer. The body now accepts two optional objects.</p>
+        <p style="margin:0 0 10px;"><b>serviceLocation</b> uses the existing service-location shape: address line, landmark, city, pincode, latitude, longitude, and pin source. Coordinates are kept when the client sends them. An address without coordinates is geocoded. A maps failure still saves the text. Pin source CHECK_IN is not accepted from the client. Coordinates without a pin source are stored as MANUAL_PIN.</p>
+        <p style="margin:0 0 10px;"><b>amc</b> creates a contract in the same transaction when the workshop has AMC enabled. Fields: site, equipment, starts on, ends on, visits included (0-366), visits used, labour covered, parts covered. The response adds amcContractId and amcReferenceNumber when a contract was saved. An empty password still generates one and sets mustChangePassword.</p>
+        <p style="margin:0 0 10px;"><b>UserProfile</b> now includes serviceLocation. Older app builds ignore the extra field.</p>
+        <p style="margin:0;">V30 adds nullable service-address columns on users, with the same pincode and coordinate checks used on requests and jobs.</p>
+      </div>
+
+      <h2 style="margin:28px 0 12px;font-size:18px;color:#14306E;">Travel watch</h2>
+      <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:16px 18px;font-size:15px;line-height:1.5;">
+        <p style="margin:0 0 10px;">A running trip is no longer left open for 6 hours.</p>
+        <p style="margin:0 0 8px;">Every 5 minutes the scheduler looks at active trips.</p>
+        <p style="margin:0 0 8px;">At 30, 60, 90, and 120 minutes it sends TRAVEL_STILL_GOING to the technician: "Still Travelling to Job? If Not, Please end Travel". Only the latest mark due is sent. A restart does not repeat a mark already stored in job_trips.travel_nudge_minutes.</p>
+        <p style="margin:0 0 8px;">At 150 minutes the trip ends with reason TIMEOUT. Recorded kilometres stay. Nothing is added after the last ping. The technician receives TRAVEL_ENDED: "Travel was ended after 2.5 hours."</p>
+        <p style="margin:0 0 8px;">Both events notify the technician only, in the app, on the phone, and on the desktop. V31 inserts the rules for existing companies.</p>
+        <p style="margin:0 0 10px;">Ending a trip for any reason clears Live Track when that technician is still marked travelling for that job. No extra location-log row is written for the clear.</p>
+        <p style="margin:0;">GET /jobs/{id}/trips, trip start, trip end, and GET /me/trips/active are unchanged.</p>
+      </div>
+
+      <h2 style="margin:28px 0 12px;font-size:18px;color:#14306E;">Repair requests</h2>
+      <div style="background:#E8F1FD;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.45;">No new request endpoint. GET /requests and create-and-approve were already allowed for staff. The portal now lets staff open that page after the separate Request repair link was removed.</div>
+    </div>
+  </foreignObject>
+</svg>

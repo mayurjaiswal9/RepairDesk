@@ -109,6 +109,22 @@ public enum NotificationEvent {
     AMC_RENEWED("Maintenance renewed",
             "The customer is told the new maintenance term.",
             "Your annual maintenance {reference} now runs until {date}.",
+            true, false, false, false, true, true, false),
+    TRAVEL_STILL_GOING("Still travelling",
+            "The technician is asked to end travel if they are no longer on the way.",
+            "Still Travelling to Job? If Not, Please end Travel",
+            false, true, false, false, true, true, true),
+    TRAVEL_ENDED("Travel ended",
+            "The technician is told a trip was closed after 2.5 hours.",
+            "Travel was ended after 2.5 hours.",
+            false, true, false, false, true, true, true),
+    QUOTATION_SUBMITTED("Quotation request",
+            "The office is told a customer asked for a quotation.",
+            "Quotation request {reference} was submitted.",
+            false, false, true, true, true, true, true),
+    TECHNICIAN_ON_THE_WAY("Technician on the way",
+            "The customer is told their technician has started travelling.",
+            "Your technician is on the way for {reference}.",
             true, false, false, false, true, true, false);
 
     private final String label;

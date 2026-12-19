@@ -1,7 +1,7 @@
 @if (state() === 'forbidden') {
   <div class="state-panel">
     <h1 class="display" tabindex="-1">Repair Requests</h1>
-    <p>Repair request review is limited to administrators.</p>
+    <p>Repair requests are limited to staff and administrators.</p>
     <a routerLink="/dashboard">Back to dashboard</a>
   </div>
 } @else {
@@ -21,7 +21,7 @@
         }
         Refresh
       </button>
-      <a class="primary-btn" routerLink="/requests/new">Request repair</a>
+      <a class="primary-btn" routerLink="/requests/new">Create Repair Request</a>
     </div>
   </div>
 

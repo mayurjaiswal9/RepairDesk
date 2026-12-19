@@ -54,9 +54,9 @@ class _RequestQueueScreenState extends ConsumerState<RequestQueueScreen> {
       body: Column(
         children: [
           OpenJobsBanner(
-            onShowDay: (date) => Navigator.of(context).push(
+            onShow: (through) => Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => JobsListScreen(focusDate: date),
+                builder: (_) => JobsListScreen(olderThrough: through),
               ),
             ),
           ),

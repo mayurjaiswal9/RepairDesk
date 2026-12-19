@@ -16,4 +16,20 @@ class NotificationPermission {
       return false;
     }
   }
+
+  /// Shows a tray alert while the app is open. Android only displays the
+  /// Firebase message itself when the app is in the background.
+  static Future<void> show(String title, String body) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _channel.invokeMethod<void>('show', {
+        'title': title,
+        'body': body,
+      });
+    } on PlatformException {
+      // The inbox still has the message.
+    } on MissingPluginException {
+      // Older installs keep the inbox.
+    }
+  }
 }

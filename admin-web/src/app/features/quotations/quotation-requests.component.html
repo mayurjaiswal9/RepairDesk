@@ -1,0 +1,48 @@
+<div class="page-header">
+  <div>
+    <h1 class="display">Quotation requests</h1>
+    <p class="meta">Requests customers sent from the app. This list does not create a priced quotation.</p>
+  </div>
+  <button type="button" class="ghost-btn" (click)="load()">Refresh</button>
+</div>
+
+@if (state() === 'error') {
+  <div class="state-panel" role="alert">
+    <p>{{ error()?.message }}</p>
+    <button type="button" class="primary-btn" (click)="load()">Retry</button>
+  </div>
+} @else if (state() === 'loading') {
+  <p class="meta">Loading…</p>
+} @else if (rows().length === 0) {
+  <div class="state-panel">
+    <h2>No quotation requests</h2>
+    <p>When a customer asks for a quotation, it will show up here.</p>
+  </div>
+} @else {
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Request</th>
+          <th>Customer</th>
+          <th>Device type</th>
+          <th>Additional details</th>
+          <th>Submitted</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr>
+            <td>{{ row.referenceNumber }}</td>
+            <td>{{ row.customerName }}</td>
+            <td>{{ row.deviceType }}</td>
+            <td>{{ row.details || '—' }}</td>
+            <td>{{ row.submittedAt | date: 'd MMM yyyy, h:mm a' }}</td>
+            <td>{{ row.status }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

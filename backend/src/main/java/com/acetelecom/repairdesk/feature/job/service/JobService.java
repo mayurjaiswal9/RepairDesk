@@ -43,6 +43,9 @@ import com.acetelecom.repairdesk.security.AuthenticatedUser;
 @Transactional
 public class JobService {
 
+    /** Open jobs created before this many India days get one warning row. */
+    static final int OPEN_OLDER_THAN_DAYS = 5;
+
     private final JobRepository jobRepo;
     private final RepairRequestRepository requestRepo;
     private final UserRepository userRepo;
@@ -241,21 +244,20 @@ public class JobService {
     }
 
     /**
-     * Jobs still open that were created before today (India), one row per creation day.
-     * Technicians only see jobs assigned to them. A single leftover job is included.
+     * One total for open jobs created more than five India days ago.
+     * Technicians only see jobs assigned to them.
      */
     @Transactional(readOnly = true)
     public OpenJobCarryoverResponse openFromPreviousDays(AuthenticatedUser caller) {
         UUID technicianId = "TECHNICIAN".equals(caller.role()) ? caller.id() : null;
-        java.util.Map<LocalDate, Long> byDay = new java.util.TreeMap<>();
-        for (Instant created : jobRepo.findOpenCreatedBefore(IndiaDay.startOfToday(), technicianId)) {
-            LocalDate day = created.atZone(IndiaDay.ZONE).toLocalDate();
-            byDay.merge(day, 1L, Long::sum);
+        LocalDate today = LocalDate.now(IndiaDay.ZONE);
+        Instant cutoff = today.minusDays(OPEN_OLDER_THAN_DAYS).atStartOfDay(IndiaDay.ZONE).toInstant();
+        List<Instant> created = jobRepo.findOpenCreatedBefore(cutoff, technicianId);
+        if (created == null || created.isEmpty()) {
+            return new OpenJobCarryoverResponse(List.of(), 0, OPEN_OLDER_THAN_DAYS, null);
         }
-        List<OpenJobCarryoverResponse.Day> days = byDay.entrySet().stream()
-                .map(entry -> new OpenJobCarryoverResponse.Day(entry.getKey(), entry.getValue()))
-                .toList();
-        return new OpenJobCarryoverResponse(days);
+        LocalDate through = today.minusDays(OPEN_OLDER_THAN_DAYS + 1L);
+        return new OpenJobCarryoverResponse(List.of(), created.size(), OPEN_OLDER_THAN_DAYS, through);
     }
 
     private List<JobStatus> resolveStatuses(String status, Boolean active, Boolean scheduled) {
@@ -351,10 +353,6 @@ public class JobService {
         job.setUpdatedAt(Instant.now());
         jobRepo.save(job);
 
-        notifications.publish(NotificationEvent.JOB_IN_PROGRESS, NotificationContext.create()
-                .customer(job.getCustomer().getId())
-                .reference(job.getReferenceNumber())
-                .job(job.getId()));
         auditService.record(actor, "JOB", jobId, "STARTED", null);
         return JobResponse.from(job);
     }
@@ -387,10 +385,6 @@ public class JobService {
         job.setUpdatedAt(Instant.now());
         jobRepo.save(job);
 
-        notifications.publish(NotificationEvent.JOB_AWAITING_PARTS, NotificationContext.create()
-                .customer(job.getCustomer().getId())
-                .reference(job.getReferenceNumber())
-                .job(job.getId()));
         auditService.record(actor, "JOB", jobId, "AWAITING_PARTS", null);
         return JobResponse.from(job);
     }
@@ -402,10 +396,6 @@ public class JobService {
         job.setStatus(JobStatus.IN_PROGRESS);
         job.setUpdatedAt(Instant.now());
         jobRepo.save(job);
-        notifications.publish(NotificationEvent.JOB_RESUMED, NotificationContext.create()
-                .customer(job.getCustomer().getId())
-                .reference(job.getReferenceNumber())
-                .job(job.getId()));
         auditService.record(actor, "JOB", jobId, "RESUMED", null);
         return JobResponse.from(job);
     }
@@ -420,14 +410,17 @@ public class JobService {
 
         job.setStatus(JobStatus.COMPLETED);
         job.setResolutionSummary(resolutionSummary);
+        if (job.getCompletedAt() == null) {
+            job.setCompletedAt(Instant.now());
+        }
         job.setUpdatedAt(Instant.now());
         jobRepo.save(job);
 
+        auditService.record(actor, "JOB", jobId, "COMPLETED", resolutionSummary);
         notifications.publish(NotificationEvent.JOB_COMPLETED, NotificationContext.create()
                 .customer(job.getCustomer().getId())
                 .reference(job.getReferenceNumber())
                 .job(job.getId()));
-        auditService.record(actor, "JOB", jobId, "COMPLETED", resolutionSummary);
         return JobResponse.from(job);
     }
 

@@ -16,6 +16,7 @@ import com.acetelecom.repairdesk.common.error.ApiException;
 import com.acetelecom.repairdesk.common.error.ErrorCode;
 import com.acetelecom.repairdesk.common.time.IndiaDay;
 import com.acetelecom.repairdesk.feature.company.CompanyContext;
+import com.acetelecom.repairdesk.feature.customerportal.service.CustomerPortalService;
 import com.acetelecom.repairdesk.common.web.PageResponse;
 import com.acetelecom.repairdesk.feature.audit.service.AuditService;
 import com.acetelecom.repairdesk.feature.devicecategory.domain.DeviceCategory;
@@ -58,6 +59,7 @@ public class RepairRequestService {
     private final JobService jobService;
     private final NotificationDispatcher notifications;
     private final ServiceLocationApplier locationApplier;
+    private final CustomerPortalService portal;
 
     public RepairRequestService(RepairRequestRepository requestRepo,
             DeviceCategoryRepository categoryRepo,
@@ -67,7 +69,8 @@ public class RepairRequestService {
             AuditService auditService,
             JobService jobService,
             NotificationDispatcher notifications,
-            ServiceLocationApplier locationApplier) {
+            ServiceLocationApplier locationApplier,
+            CustomerPortalService portal) {
         this.requestRepo = requestRepo;
         this.categoryRepo = categoryRepo;
         this.userRepo = userRepo;
@@ -77,10 +80,14 @@ public class RepairRequestService {
         this.jobService = jobService;
         this.notifications = notifications;
         this.locationApplier = locationApplier;
+        this.portal = portal;
     }
 
     public RepairRequestResponse create(CreateRequestDto dto, AuthenticatedUser caller) {
         boolean staffCaller = isStaffOrAdmin(caller);
+        if (!staffCaller) {
+            portal.requireServiceRequests();
+        }
         User actor = userRepo.findById(caller.id())
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User not found"));
 
@@ -143,7 +150,8 @@ public class RepairRequestService {
         notifications.publish(NotificationEvent.REQUEST_SUBMITTED, NotificationContext.create()
                 .customer(customer.getId())
                 .reference(req.getReferenceNumber())
-                .request(req.getId()));
+                .request(req.getId())
+                .staffCreated(staffCaller));
         if (!approveNow) {
             return RepairRequestResponse.from(req, null);
         }

@@ -32,6 +32,8 @@ public interface JobTripRepository extends JpaRepository<JobTrip, UUID> {
 
     List<JobTrip> findByStatusAndStartedAtBefore(TripStatus status, Instant cutoff);
 
+    List<JobTrip> findByStatus(TripStatus status);
+
     List<JobTrip> findByStartedAtGreaterThanEqualAndStartedAtLessThanOrderByStartedAtAsc(
             Instant from, Instant to);
 

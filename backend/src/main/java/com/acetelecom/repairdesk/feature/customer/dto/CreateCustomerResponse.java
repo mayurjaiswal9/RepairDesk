@@ -15,9 +15,16 @@ public record CreateCustomerResponse(
         String role,
         String status,
         boolean mustChangePassword,
-        String generatedPassword) {
+        String generatedPassword,
+        UUID amcContractId,
+        String amcReferenceNumber) {
 
     public static CreateCustomerResponse from(User user, String generatedPassword) {
+        return from(user, generatedPassword, null, null);
+    }
+
+    public static CreateCustomerResponse from(User user, String generatedPassword,
+            UUID amcContractId, String amcReferenceNumber) {
         return new CreateCustomerResponse(
                 user.getId(),
                 user.getUsername(),
@@ -26,6 +33,8 @@ public record CreateCustomerResponse(
                 user.getRole().name(),
                 user.getStatus().name(),
                 user.isMustChangePassword(),
-                generatedPassword);
+                generatedPassword,
+                amcContractId,
+                amcReferenceNumber);
     }
 }

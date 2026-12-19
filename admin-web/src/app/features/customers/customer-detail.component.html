@@ -234,6 +234,18 @@
               <dt>Mobile</dt>
               <dd>{{ p.mobile || '—' }}</dd>
             </div>
+            @if (serviceAddress(p); as address) {
+              <div class="kv-row">
+                <dt>Service address</dt>
+                <dd>{{ address }}</dd>
+              </div>
+            }
+            @if (p.serviceLocation?.latitude != null && p.serviceLocation?.longitude != null) {
+              <div class="kv-row">
+                <dt>Pin</dt>
+                <dd>{{ p.serviceLocation?.latitude }}, {{ p.serviceLocation?.longitude }}</dd>
+              </div>
+            }
             <div class="kv-row">
               <dt>Status</dt>
               <dd>

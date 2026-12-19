@@ -7,10 +7,15 @@ import '../../../shared/theme/app_theme.dart';
 import '../../requests/presentation/new_request_screen.dart';
 import '../data/customer_home_repository.dart';
 import 'contract_detail_screen.dart';
+import 'quotation_request_screen.dart';
 import 'repair_detail_screen.dart';
+import 'service_history_screen.dart';
 
 final _myRepairsProvider = FutureProvider.autoDispose(
     (ref) => ref.watch(customerHomeRepositoryProvider).myRepairs());
+
+final _portalProvider = FutureProvider.autoDispose(
+    (ref) => ref.watch(customerHomeRepositoryProvider).portal());
 
 final _myContractsProvider = FutureProvider.autoDispose(
     (ref) => ref.watch(customerHomeRepositoryProvider).myContracts());
@@ -22,13 +27,18 @@ class CustomerHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repairsAsync = ref.watch(_myRepairsProvider);
     final contractsAsync = ref.watch(_myContractsProvider);
+    final portal = ref.watch(_portalProvider).asData?.value;
+    final allowRequests = portal?.serviceRequests ?? true;
+    final allowQuotes = portal?.quotations ?? false;
+    final allowHistory = portal?.serviceHistory ?? false;
 
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: () {
           final contracts = ref.refresh(_myContractsProvider.future);
           final repairs = ref.refresh(_myRepairsProvider.future);
-          return Future.wait([contracts, repairs]);
+          final portalFuture = ref.refresh(_portalProvider.future);
+          return Future.wait([contracts, repairs, portalFuture]);
         },
         child: repairsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -58,25 +68,60 @@ class CustomerHomeScreen extends ConsumerWidget {
             return ListView(
               padding: const EdgeInsets.all(AppTheme.spaceM),
               children: [
+                if (allowHistory) ...[
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: const Icon(Icons.history, color: AppTheme.primary),
+                      title: const Text('Service history'),
+                      subtitle: const Text('Completed visits for your account'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => const ServiceHistoryScreen()),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spaceM),
+                ],
+                if (allowQuotes) ...[
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: const Icon(Icons.request_quote_outlined,
+                          color: AppTheme.primary),
+                      title: const Text('Request quotation'),
+                      subtitle: const Text('Ask this shop for a price'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => const QuotationRequestScreen()),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spaceM),
+                ],
                 if (contracts != null) ...[
                   contracts,
                   const SizedBox(height: AppTheme.spaceM),
                 ],
                 if (items.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 48),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 48),
                     child: Column(
                       children: [
-                        Icon(Icons.build_circle_outlined,
+                        const Icon(Icons.build_circle_outlined,
                             size: 80, color: AppTheme.textSecondary),
-                        SizedBox(height: AppTheme.spaceM),
-                        Text('No repairs yet'),
-                        SizedBox(height: AppTheme.spaceXS),
-                        Text(
-                          'Tap the button below to submit\nyour first repair request.',
-                          style: TextStyle(color: AppTheme.textSecondary),
-                          textAlign: TextAlign.center,
-                        ),
+                        const SizedBox(height: AppTheme.spaceM),
+                        const Text('No repairs yet'),
+                        if (allowRequests) ...[
+                          const SizedBox(height: AppTheme.spaceXS),
+                          const Text(
+                            'Tap the button below to submit\nyour first repair request.',
+                            style: TextStyle(color: AppTheme.textSecondary),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ],
                     ),
                   )
@@ -97,17 +142,18 @@ class CustomerHomeScreen extends ConsumerWidget {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final submitted = await Navigator.of(context).push<bool>(
-            MaterialPageRoute(
-                builder: (_) => const NewRequestScreen()),
-          );
-          if (submitted == true) ref.invalidate(_myRepairsProvider);
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('New Request'),
-      ),
+      floatingActionButton: allowRequests
+          ? FloatingActionButton.extended(
+              onPressed: () async {
+                final submitted = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(builder: (_) => const NewRequestScreen()),
+                );
+                if (submitted == true) ref.invalidate(_myRepairsProvider);
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('New Request'),
+            )
+          : null,
     );
   }
 
@@ -254,8 +300,9 @@ class _RepairCard extends StatelessWidget {
             const SizedBox(height: AppTheme.spaceXS),
             Text(item.deviceCategoryName,
                 style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: AppTheme.spaceS),
-            Container(
+            if (item.showStatus) ...[
+              const SizedBox(height: AppTheme.spaceS),
+              Container(
               padding:
                   const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
@@ -273,6 +320,7 @@ class _RepairCard extends StatelessWidget {
                 ),
               ),
             ),
+            ],
           ],
         ),
       ),

@@ -6,7 +6,10 @@ import com.acetelecom.repairdesk.common.domain.TenantEntity;
 import com.acetelecom.repairdesk.feature.company.CompanyFilters;
 import com.acetelecom.repairdesk.feature.location.domain.VehicleType;
 
+import com.acetelecom.repairdesk.feature.location.domain.ServiceLocation;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -49,6 +52,10 @@ public class User extends TenantEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "vehicle_type", length = 20)
     private VehicleType vehicleType;
+
+    /** Usual service address. A request can still carry a different address. */
+    @Embedded
+    private ServiceLocation serviceLocation;
 
     public boolean isActive() {
         return status == AccountStatus.ACTIVE;

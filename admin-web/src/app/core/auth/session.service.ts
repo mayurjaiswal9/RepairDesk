@@ -89,6 +89,9 @@ export class SessionService {
   canAccessRoute(path: string, role: UserRole | null | undefined = this.role()): boolean {
     if (!role || role === 'CUSTOMER') return false;
     // /requests is reachable so the page can render its own forbidden state (AC-AP04-11).
+    if (path.startsWith('/settings/my-alerts')) {
+      return role === 'ADMIN' || role === 'STAFF';
+    }
     if (path.startsWith('/staff') || path.startsWith('/catalog') || path.startsWith('/settings')) {
       return role === 'ADMIN';
     }

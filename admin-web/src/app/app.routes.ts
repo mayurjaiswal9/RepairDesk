@@ -50,6 +50,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'customers/new',
+        loadComponent: () =>
+          import('./features/customers/create-customer.component').then(
+            (m) => m.CreateCustomerComponent,
+          ),
+      },
+      {
         path: 'customers/:id',
         loadComponent: () =>
           import('./features/customers/customer-detail.component').then(
@@ -120,12 +127,32 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'settings/customer-portal',
+        loadComponent: () =>
+          import('./features/settings/customer-portal-settings.component').then(
+            (m) => m.CustomerPortalSettingsComponent,
+          ),
+      },
+      {
+        path: 'quotations',
+        loadComponent: () =>
+          import('./features/quotations/quotation-requests.component').then(
+            (m) => m.QuotationRequestsComponent,
+          ),
+      },
+      {
         path: 'settings/notifications',
         loadComponent: () =>
           import('./features/settings/notification-settings.component').then(
             (m) => m.NotificationSettingsComponent,
           ),
       },
+      {
+        path: 'settings/my-alerts',
+        loadComponent: () =>
+          import('./features/settings/my-alerts.component').then((m) => m.MyAlertsComponent),
+      },
+      // Personal alerts for the signed-in admin or staff account.
       {
         path: 'settings',
         loadComponent: () =>

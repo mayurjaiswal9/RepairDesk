@@ -15,6 +15,7 @@ public final class NotificationContext {
     private String reason;
     private String detail;
     private String when;
+    private boolean staffCreated;
 
     public static NotificationContext create() {
         return new NotificationContext();
@@ -53,6 +54,12 @@ public final class NotificationContext {
         return this;
     }
 
+    public NotificationContext quotation(UUID id) {
+        this.relatedType = "QUOTATION";
+        this.relatedId = id;
+        return this;
+    }
+
     public NotificationContext date(String date) {
         this.date = date;
         return this;
@@ -75,6 +82,11 @@ public final class NotificationContext {
 
     public NotificationContext when(String when) {
         this.when = when;
+        return this;
+    }
+
+    public NotificationContext staffCreated(boolean staffCreated) {
+        this.staffCreated = staffCreated;
         return this;
     }
 
@@ -116,5 +128,9 @@ public final class NotificationContext {
 
     public String when() {
         return when;
+    }
+
+    public boolean staffCreated() {
+        return staffCreated;
     }
 }

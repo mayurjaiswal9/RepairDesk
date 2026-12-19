@@ -15,8 +15,9 @@ import org.springframework.stereotype.Component;
 import com.acetelecom.repairdesk.feature.location.service.ScheduledTaskGuard;
 
 /**
- * Ends trips left running for six hours, and deletes trip points past retention
- * once per night after 02:30 India time. The hourly run catches up after a cold start.
+ * Asks about long trips every few minutes, closes one that is still open after
+ * 2.5 hours, and deletes trip points past retention once per night after 02:30
+ * India time. The hourly run catches up after a cold start.
  */
 @Component
 public class TripMaintenance {
@@ -38,14 +39,17 @@ public class TripMaintenance {
         this.clock = clock;
     }
 
-    @Scheduled(fixedDelay = 900_000, initialDelay = 90_000)
-    public void endTimedOutTrips() {
-        if (!guard.claim(TIMEOUT_TASK, Duration.ofMinutes(14), clock.instant())) {
+    @Scheduled(fixedDelay = 300_000, initialDelay = 60_000)
+    public void watchActiveTrips() {
+        if (!guard.claim(TIMEOUT_TASK, Duration.ofMinutes(4), clock.instant())) {
             return;
         }
-        int ended = trips.endTimedOutTrips();
-        if (ended > 0) {
-            log.info("Ended {} trips after six hours", ended);
+        TripService.ActiveTripWatch watch = trips.watchActiveTrips();
+        if (watch.ended() > 0) {
+            log.info("Ended {} trips after 2.5 hours", watch.ended());
+        }
+        if (watch.reminded() > 0) {
+            log.info("Sent {} travel reminders", watch.reminded());
         }
     }
 

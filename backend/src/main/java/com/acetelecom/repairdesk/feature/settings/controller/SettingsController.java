@@ -46,7 +46,7 @@ public class SettingsController {
                 body.businessName(), body.businessAddress(),
                 body.businessPhone(), body.businessEmail(),
                 body.slotDurationMinutes(), body.bookingHorizonDays(),
-                body.autoEndDay());
+                body.autoEndDay(), body.shareAssignedStatus(), body.shareScheduledStatus());
     }
 
     /** Admin and staff: whether this workshop sells annual maintenance. */
@@ -83,7 +83,9 @@ public class SettingsController {
             String businessEmail,
             Integer slotDurationMinutes,
             Integer bookingHorizonDays,
-            Boolean autoEndDay) {
+            Boolean autoEndDay,
+            Boolean shareAssignedStatus,
+            Boolean shareScheduledStatus) {
     }
 
     record WorkingHoursEntry(int dayOfWeek, boolean isClosed,

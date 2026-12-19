@@ -1,7 +1,10 @@
 package com.acetelecom.repairdesk
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
 import android.os.Bundle
 import android.Manifest
 import android.content.pm.PackageManager
@@ -16,14 +19,14 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(NotificationManager::class.java)
             val channel = NotificationChannel(
-                "repairdesk_alerts",
+                ALERT_CHANNEL_ID,
                 "Repair updates",
-                NotificationManager.IMPORTANCE_DEFAULT,
+                NotificationManager.IMPORTANCE_HIGH,
             )
             channel.description = "Repair requests, jobs, and appointments"
-            getSystemService(NotificationManager::class.java)
-                .createNotificationChannel(channel)
+            manager.createNotificationChannel(channel)
         }
     }
 
@@ -33,6 +36,12 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "requestPermission") {
                     requestNotificationPermission(result)
+                } else if (call.method == "show") {
+                    showNotification(
+                        call.argument<String>("title") ?: "Ace Smart Care",
+                        call.argument<String>("body") ?: "",
+                    )
+                    result.success(null)
                 } else {
                     result.notImplemented()
                 }
@@ -76,8 +85,31 @@ class MainActivity : FlutterActivity() {
         pendingNotificationResult = null
     }
 
+    private fun showNotification(title: String, body: String) {
+        if (body.isBlank()) return
+        val manager = getSystemService(NotificationManager::class.java)
+        val open = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pending = PendingIntent.getActivity(
+            this,
+            0,
+            open,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = Notification.Builder(this, ALERT_CHANNEL_ID)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setAutoCancel(true)
+            .setContentIntent(pending)
+            .build()
+        manager.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification)
+    }
+
     companion object {
         private const val NOTIFICATION_CHANNEL = "com.acetelecom.repairdesk/notifications"
         private const val NOTIFICATION_REQUEST_CODE = 7301
+        private const val ALERT_CHANNEL_ID = "repairdesk_alerts"
     }
 }

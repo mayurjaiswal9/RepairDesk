@@ -6,6 +6,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Phone alerts use this file when it is present. Local regression still builds without it.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Google Maps key comes from android/local.properties (git-ignored) or the
 // MAPS_API_KEY environment variable on CI; it must never be committed.
 val localProperties = Properties().apply {

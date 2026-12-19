@@ -9,7 +9,9 @@ import 'core/push/firebase_options.dart';
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   if (!FirebasePushOptions.configured) return;
-  await Firebase.initializeApp(options: FirebasePushOptions.options);
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(options: FirebasePushOptions.options);
+  }
 }
 
 void main() {

@@ -13,6 +13,7 @@ class DateRangeBar extends StatelessWidget {
     required this.onTo,
     required this.onToday,
     required this.onAll,
+    this.showQuickPicks = true,
   });
 
   final String? from;
@@ -22,6 +23,9 @@ class DateRangeBar extends StatelessWidget {
   final ValueChanged<String> onTo;
   final VoidCallback onToday;
   final VoidCallback onAll;
+
+  /// Jobs uses the from/to dates only. Other lists keep Today and All dates.
+  final bool showQuickPicks;
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +45,14 @@ class DateRangeBar extends StatelessWidget {
             label: to == null ? 'To' : 'To  ${formatIndiaDate(to!)}',
             onPressed: () => _pick(context, to ?? from, onTo),
           ),
-          ActionChip(label: const Text('Today'), onPressed: onToday),
-          ActionChip(
-            label: const Text('All dates'),
-            onPressed: onAll,
-            backgroundColor: allDates ? AppTheme.primarySoft : null,
-          ),
+          if (showQuickPicks)
+            ActionChip(label: const Text('Today'), onPressed: onToday),
+          if (showQuickPicks)
+            ActionChip(
+              label: const Text('All dates'),
+              onPressed: onAll,
+              backgroundColor: allDates ? AppTheme.primarySoft : null,
+            ),
         ],
       ),
     );

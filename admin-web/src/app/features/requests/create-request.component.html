@@ -7,7 +7,7 @@
   </div>
 } @else if (state() === 'error') {
   <div class="state-panel">
-    <h1>Couldn’t load Create request</h1>
+    <h1>Couldn’t load Create Repair Request</h1>
     <p>{{ error()?.message }}</p>
     <button type="button" class="primary-btn" (click)="ngOnInit()">Retry</button>
   </div>
@@ -20,19 +20,15 @@
   </div>
 } @else {
   <nav class="breadcrumb" aria-label="Breadcrumb">
-    @if (isAdmin()) {
-      <a routerLink="/requests">Repair Requests</a>
-    } @else {
-      <a routerLink="/customers">Customers</a>
-    }
+    <a routerLink="/requests">Repair Requests</a>
     <span class="sep">/</span>
-    <strong>Request repair</strong>
+    <strong>Create Repair Request</strong>
   </nav>
 
   <div class="create-page" [class.solo]="!customer()">
     <div class="page-title">
       <div class="doc" aria-hidden="true">+</div>
-      <h1>Request repair</h1>
+      <h1>Create Repair Request</h1>
     </div>
     <p class="lede">
       Create a request for a walk-in or phone customer. The request is owned by them, not by you.

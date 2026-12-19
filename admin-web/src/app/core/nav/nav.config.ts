@@ -34,16 +34,16 @@ export const NAV_GROUPS: NavGroupDef[] = [
         label: 'Repair Requests',
         path: '/requests',
         icon: 'inbox',
-        roles: ['ADMIN'],
-        description: 'Review and approve incoming requests',
+        roles: ['ADMIN', 'STAFF'],
+        description: 'Review incoming requests and create a new one',
       },
       {
-        id: 'create-request',
-        label: 'Request repair',
-        path: '/requests/new',
-        icon: 'add_circle',
+        id: 'quotations',
+        label: 'Quotation requests',
+        path: '/quotations',
+        icon: 'request_quote',
         roles: ['ADMIN', 'STAFF'],
-        description: 'Walk-in or phone intake for a customer',
+        description: 'Customer requests for a quotation',
       },
       {
         id: 'location',
@@ -144,12 +144,28 @@ export const NAV_GROUPS: NavGroupDef[] = [
         description: 'Business details and working hours',
       },
       {
+        id: 'customer-portal',
+        label: 'Customer App / Portal Settings',
+        path: '/settings/customer-portal',
+        icon: 'phone_iphone',
+        roles: ['ADMIN'],
+        description: 'What customers of this shop can see and do',
+      },
+      {
         id: 'notification-settings',
         label: 'Notification settings',
         path: '/settings/notifications',
         icon: 'notifications_active',
         roles: ['ADMIN'],
         description: 'Choose who is told, and how',
+      },
+      {
+        id: 'my-alerts',
+        label: 'My alerts',
+        path: '/settings/my-alerts',
+        icon: 'notifications',
+        roles: ['ADMIN', 'STAFF'],
+        description: 'Phone popups and text messages for your account',
       },
       {
         id: 'office-location',
@@ -172,25 +188,9 @@ export function navGroupsForRole(role: UserRole | null): NavGroupDef[] {
 }
 
 export function quickLinksForRole(role: UserRole | null): NavItemDef[] {
-  const links = navGroupsForRole(role)
+  return navGroupsForRole(role)
     .flatMap((g) => g.items)
     .filter((i) => i.id !== 'dashboard');
-  if (role === 'ADMIN' || role === 'STAFF') {
-    if (!links.some((l) => l.id === 'create-request')) {
-      const create: NavItemDef = {
-        id: 'create-request',
-        label: 'Request repair',
-        path: '/requests/new',
-        icon: 'add_circle',
-        roles: ['ADMIN', 'STAFF'],
-        description: 'Walk-in or phone intake for a customer',
-      };
-      const idx = links.findIndex((l) => l.id === 'requests');
-      if (idx >= 0) links.splice(idx + 1, 0, create);
-      else links.unshift(create);
-    }
-  }
-  return links;
 }
 
 export function isNavActive(currentUrl: string, path: string): boolean {

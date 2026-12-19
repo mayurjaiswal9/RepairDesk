@@ -119,6 +119,10 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
     /** Customer: jobs linked to their requests. */
     List<Job> findByCustomerId(UUID customerId);
 
+    /** Customer service history: completed visits, newest completion first. */
+    Page<Job> findByCustomerIdAndStatusOrderByCompletedAtDesc(
+            UUID customerId, JobStatus status, Pageable pageable);
+
     /** Dashboard counters. */
     long countByStatus(JobStatus status);
 

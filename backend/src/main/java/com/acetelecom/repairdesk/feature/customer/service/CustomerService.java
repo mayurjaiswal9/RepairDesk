@@ -10,9 +10,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.acetelecom.repairdesk.common.error.ApiException;
 import com.acetelecom.repairdesk.common.error.ErrorCode;
+import com.acetelecom.repairdesk.feature.amc.dto.AmcContractResponse;
+import com.acetelecom.repairdesk.feature.amc.dto.SaveAmcContractRequest;
+import com.acetelecom.repairdesk.feature.amc.service.AmcService;
 import com.acetelecom.repairdesk.feature.company.CompanyContext;
+import com.acetelecom.repairdesk.feature.customer.dto.CreateCustomerAmc;
 import com.acetelecom.repairdesk.feature.customer.dto.CreateCustomerRequest;
 import com.acetelecom.repairdesk.feature.customer.dto.CreateCustomerResponse;
+import com.acetelecom.repairdesk.feature.location.domain.ServiceLocation;
+import com.acetelecom.repairdesk.feature.location.service.ServiceLocationApplier;
 import com.acetelecom.repairdesk.feature.user.domain.AccountStatus;
 import com.acetelecom.repairdesk.feature.user.domain.Role;
 import com.acetelecom.repairdesk.feature.user.domain.User;
@@ -28,10 +34,15 @@ public class CustomerService {
 
     private final UserRepository userRepo;
     private final PasswordEncoder passwordEncoder;
+    private final ServiceLocationApplier locations;
+    private final AmcService amc;
 
-    public CustomerService(UserRepository userRepo, PasswordEncoder passwordEncoder) {
+    public CustomerService(UserRepository userRepo, PasswordEncoder passwordEncoder,
+            ServiceLocationApplier locations, AmcService amc) {
         this.userRepo = userRepo;
         this.passwordEncoder = passwordEncoder;
+        this.locations = locations;
+        this.amc = amc;
     }
 
     public CreateCustomerResponse createWalkIn(CreateCustomerRequest req) {
@@ -64,9 +75,29 @@ public class CustomerService {
         user.setRole(Role.CUSTOMER);
         user.setStatus(AccountStatus.ACTIVE);
         user.setMustChangePassword(generated);
+        if (req.serviceLocation() != null && req.serviceLocation().hasContent()) {
+            ServiceLocation location = new ServiceLocation();
+            locations.apply(location, req.serviceLocation());
+            user.setServiceLocation(location);
+        }
         user = userRepo.save(user);
 
-        return CreateCustomerResponse.from(user, generated ? rawPassword : null);
+        CreateCustomerAmc contract = req.amc();
+        if (contract == null) {
+            return CreateCustomerResponse.from(user, generated ? rawPassword : null);
+        }
+        AmcContractResponse saved = amc.create(new SaveAmcContractRequest(
+                user.getId(),
+                contract.site(),
+                contract.equipment(),
+                contract.startsOn(),
+                contract.endsOn(),
+                contract.visitsIncluded(),
+                contract.visitsUsed(),
+                contract.labourCovered(),
+                contract.partsCovered()));
+        return CreateCustomerResponse.from(user, generated ? rawPassword : null,
+                saved.id(), saved.referenceNumber());
     }
 
     private String deriveUsername(String requested, String mobile) {

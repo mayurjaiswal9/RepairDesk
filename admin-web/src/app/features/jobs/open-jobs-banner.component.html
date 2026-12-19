@@ -1,10 +1,8 @@
-@if (days().length) {
+@if (count() > 0 && through()) {
   <div class="carryover" role="status">
-    @for (day of days(); track day.date) {
-      <p>
-        <span>{{ line(day) }}</span>
-        <a [routerLink]="['/jobs']" [queryParams]="showQuery(day.date)">Show</a>
-      </p>
-    }
+    <p>
+      <span>{{ line() }}</span>
+      <a [routerLink]="['/jobs']" [queryParams]="showQuery()">Show</a>
+    </p>
   </div>
 }

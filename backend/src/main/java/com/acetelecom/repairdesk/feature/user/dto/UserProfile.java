@@ -3,7 +3,10 @@ package com.acetelecom.repairdesk.feature.user.dto;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.acetelecom.repairdesk.feature.location.dto.ServiceLocationDto;
 import com.acetelecom.repairdesk.feature.user.domain.User;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 public record UserProfile(
         UUID id,
@@ -14,7 +17,9 @@ public record UserProfile(
         String status,
         boolean mustChangePassword,
         Instant createdAt,
-        Integer repairCount) {
+        Integer repairCount,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        ServiceLocationDto serviceLocation) {
 
     public static UserProfile from(User u) {
         return from(u, null);
@@ -30,6 +35,7 @@ public record UserProfile(
                 u.getStatus().name(),
                 u.isMustChangePassword(),
                 u.getCreatedAt(),
-                repairCount);
+                repairCount,
+                ServiceLocationDto.from(u.getServiceLocation()));
     }
 }

@@ -6,6 +6,12 @@
   margin-bottom: var(--space-l);
 }
 
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .display {
   margin: 0;
   font-size: 28px;

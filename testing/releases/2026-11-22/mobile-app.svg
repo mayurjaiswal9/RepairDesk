@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="980" viewBox="0 0 1100 980" role="img" aria-labelledby="title desc">
+  <title id="title">Phone app release notes  -  22 Nov 2026</title>
+  <desc id="desc">High-level features for Ace Smart Care in the 22 Nov 2026 release.</desc>
+  <rect width="1100" height="980" fill="#F6FAFF"/>
+  <rect width="1100" height="8" fill="#1552CC"/>
+  <foreignObject x="0" y="8" width="1100" height="972">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;height:972px;padding:36px 56px 48px;font-family:Segoe UI,Inter,sans-serif;color:#1B2A41;background:#F6FAFF;">
+      <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#1552CC;font-weight:600;">RepairDesk  |  Phone app</div>
+      <h1 style="margin:8px 0 0;font-size:36px;line-height:1.15;font-weight:650;color:#14306E;">Ace Smart Care 1.1.5+7</h1>
+      <p style="margin:6px 0 0;font-size:15px;color:#5A6B82;">22 Nov 2026  |  was 1.1.4+6</p>
+      <p style="margin:14px 0 0;font-size:16px;line-height:1.5;color:#3D4F68;">The only app source change in this drop is the trip status label. The release APK in this folder is ace-smart-care-1.1.5.apk, built against the live API. Install that file for the new label to show on a phone. The travel reminders themselves are sent by the server.</p>
+      <h2 style="margin:32px 0 12px;font-size:18px;color:#14306E;">Features</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">A trip the server closes after 2.5 hours is labelled <b>Ended after 2.5 hours</b>. The previous label said 6 hours.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">The technician still starts a job with <b>Start Repair</b> and closes it with <b>Mark Complete</b>. Those actions are unchanged. Start Repair is on an assigned or scheduled job. Mark Complete is on an in-progress job or one waiting for parts, and it asks for a resolution note. Cancel Job is not shown to the technician.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">While travel is on and strict trip mode is on, Start Repair asks for a recorded trip or a reason.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">The phone can receive two new messages from the server without an app change: "Still Travelling to Job? If Not, Please end Travel" and "Travel was ended after 2.5 hours."</div>
+      </div>
+      <h2 style="margin:28px 0 12px;font-size:18px;color:#14306E;">Not in this app change</h2>
+      <div style="background:#E8F1FD;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.45;">Create Customer, the service-address map, and the Repair Requests rename are portal features. The phone customer home is unchanged.</div>
+    </div>
+  </foreignObject>
+</svg>

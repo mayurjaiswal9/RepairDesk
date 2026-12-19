@@ -65,7 +65,8 @@ public class SettingsService {
     @Transactional
     public BusinessSettings updateSettings(String businessName, String businessAddress,
             String businessPhone, String businessEmail,
-            Integer slotDurationMinutes, Integer bookingHorizonDays, Boolean autoEndDay) {
+            Integer slotDurationMinutes, Integer bookingHorizonDays, Boolean autoEndDay,
+            Boolean shareAssignedStatus, Boolean shareScheduledStatus) {
         BusinessSettings s = getSettings();
         if (businessName != null) s.setBusinessName(businessName);
         if (businessAddress != null) s.setBusinessAddress(businessAddress);
@@ -87,6 +88,12 @@ public class SettingsService {
         }
         if (autoEndDay != null) {
             s.setAutoEndDay(autoEndDay);
+        }
+        if (shareAssignedStatus != null) {
+            s.setShareAssignedStatus(shareAssignedStatus);
+        }
+        if (shareScheduledStatus != null) {
+            s.setShareScheduledStatus(shareScheduledStatus);
         }
         s.setUpdatedAt(Instant.now());
         return settingsRepo.save(s);

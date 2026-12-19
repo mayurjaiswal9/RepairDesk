@@ -127,6 +127,15 @@ export class CustomerDetailComponent implements OnInit {
       this.jobs().length === 0,
   );
 
+  serviceAddress(profile: UserProfile): string {
+    const loc = profile.serviceLocation;
+    if (!loc) return '';
+    return [loc.addressLine, loc.landmark, loc.city, loc.pincode]
+      .map((part) => part?.trim())
+      .filter((part): part is string => !!part)
+      .join(', ');
+  }
+
   ngOnInit(): void {
     if (!this.isStaffOrAdmin()) {
       this.profileState.set('forbidden');

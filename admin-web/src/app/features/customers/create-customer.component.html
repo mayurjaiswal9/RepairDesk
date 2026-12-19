@@ -1,0 +1,161 @@
+@if (!allowed()) {
+  <div class="state-panel">
+    <h1 class="display">Customers</h1>
+    <p>Creating customers is limited to staff and administrators.</p>
+    <a routerLink="/dashboard" class="primary-btn">Back to dashboard</a>
+  </div>
+} @else {
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/customers">Customers</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <strong>Create customer</strong>
+  </nav>
+
+  <div class="page-title">
+    <div class="doc" aria-hidden="true">+</div>
+    <h1>Create customer</h1>
+  </div>
+  <p class="lede">The customer can sign in to Ace Smart Care with this username and password.</p>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <section class="block">
+      <div class="block-head">
+        <div class="step">1</div>
+        <div>
+          <h2>Account</h2>
+          <p class="hint">Usernames can't be changed later. Share the password with the customer.</p>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="field">
+          <span>Full name <em>*</em></span>
+          <input formControlName="name" maxlength="100" autocomplete="name" />
+        </label>
+        <label class="field">
+          <span>Username <em>*</em></span>
+          <input formControlName="username" maxlength="50" autocomplete="off" />
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field">
+          <span>Mobile <em>*</em></span>
+          <input formControlName="mobile" inputmode="tel" autocomplete="tel" />
+        </label>
+        <label class="field">
+          <span>Password <em>*</em></span>
+          <input formControlName="password" type="password" autocomplete="new-password" />
+        </label>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <div class="step">2</div>
+        <div>
+          <h2>Service address</h2>
+          <p class="hint">Optional. The technician follows the pin. A neighbourhood name alone puts the pin at the centre of that area.</p>
+        </div>
+      </div>
+      <label class="field">
+        <span>Service address <span class="opt">(optional)</span></span>
+        <input formControlName="serviceAddress" placeholder="Building, street" />
+      </label>
+      <div class="thirds">
+        <label class="field">
+          <span>Landmark</span>
+          <input formControlName="serviceLandmark" placeholder="Near a known place" />
+        </label>
+        <label class="field">
+          <span>City</span>
+          <input formControlName="serviceCity" />
+        </label>
+        <label class="field">
+          <span>PIN code</span>
+          <input formControlName="servicePincode" inputmode="numeric" maxlength="6" />
+        </label>
+      </div>
+      <app-place-assist
+        [biasLatitude]="pinLat()"
+        [biasLongitude]="pinLng()"
+        (placePicked)="applyPickedPlace($event)"
+      />
+      <div class="field">
+        <button type="button" class="ghost-btn" [disabled]="findingPin()" (click)="findAddress()">
+          {{ findingPin() ? 'Finding…' : 'Find on map' }}
+        </button>
+        @if (pinLat() != null) {
+          <p class="hint">Pin {{ pinLat() }}, {{ pinLng() }}. Drag the pin, or click the map, to adjust it.</p>
+          <app-pin-map [pins]="addressPins()" [height]="240" [clickToSet]="true" (positionChange)="moveNewPin($event)" />
+        }
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <div class="step">3</div>
+        <div>
+          <h2>AMC</h2>
+          <p class="hint">The contract is saved with the customer and listed on AMC. Leave this off to create the account only.</p>
+        </div>
+      </div>
+      <label class="field check">
+        <input type="checkbox" formControlName="addAmc" (change)="onAmcToggle($event)" />
+        Add an AMC contract for this customer
+      </label>
+      @if (form.controls.addAmc.value) {
+        <label class="field">
+          <span>Site <em>*</em></span>
+          <input formControlName="site" />
+        </label>
+        <label class="field">
+          <span>Equipment covered <em>*</em></span>
+          <textarea formControlName="equipment" rows="3"></textarea>
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span>Starts <em>*</em></span>
+            <input formControlName="startsOn" type="date" />
+          </label>
+          <label class="field">
+            <span>Ends <em>*</em></span>
+            <input formControlName="endsOn" type="date" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span>Visits included <em>*</em></span>
+            <input formControlName="visitsIncluded" type="number" min="0" max="366" />
+          </label>
+          <label class="field">
+            <span>Visits used <em>*</em></span>
+            <input formControlName="visitsUsed" type="number" min="0" />
+          </label>
+        </div>
+        <label class="field check">
+          <input type="checkbox" formControlName="labourCovered" />
+          Labour is covered
+        </label>
+        <label class="field check">
+          <input type="checkbox" formControlName="partsCovered" />
+          Parts are covered
+        </label>
+        <p class="hint">An unticked cover is quoted separately.</p>
+      }
+    </section>
+
+    @if (formError()) {
+      <p class="error" role="alert">
+        {{ formError() }}
+        @if (existingCustomerId(); as id) {
+          <a [routerLink]="['/customers', id]">Open that customer</a>
+        }
+      </p>
+    }
+    <div class="actions">
+      <button type="submit" class="primary-btn" [disabled]="submitting()">
+        {{ submitting() ? 'Creating…' : 'Create customer' }}
+      </button>
+      <a class="ghost-btn" routerLink="/customers">Cancel</a>
+    </div>
+  </form>
+}

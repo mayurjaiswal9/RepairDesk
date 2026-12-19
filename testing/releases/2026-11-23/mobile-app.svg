@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="980" viewBox="0 0 1100 980" role="img" aria-labelledby="title desc">
+  <title id="title">Phone app release notes - 23 Nov 2026</title>
+  <desc id="desc">Ace Smart Care 1.1.6 service history and request quotation.</desc>
+  <rect width="1100" height="980" fill="#F6FAFF"/>
+  <rect width="1100" height="8" fill="#1552CC"/>
+  <foreignObject x="0" y="8" width="1100" height="972">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;height:972px;padding:36px 56px 48px;font-family:Segoe UI,Inter,sans-serif;color:#1B2A41;background:#F6FAFF;">
+      <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#1552CC;font-weight:600;">RepairDesk | Phone app</div>
+      <h1 style="margin:8px 0 0;font-size:36px;line-height:1.15;font-weight:650;color:#14306E;">23 Nov 2026</h1>
+      <p style="margin:14px 0 0;font-size:16px;line-height:1.5;color:#3D4F68;">Ace Smart Care 1.1.6+8. The release APK in this folder is ace-smart-care-1.1.6.apk, built against the live API.</p>
+      <h2 style="margin:32px 0 12px;font-size:18px;color:#14306E;">Features</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Service history opens from the customer home. It lists completed visits, newest first. A visit shows the device, issue, date, technician when allowed, the work performed, and the customer's request photos.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">History does not show an invoice, a report, technician photos, or internal notes. Open and cancelled repairs stay on the home list.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Request quotation asks for a device type and optional details. Submitting does not create a repair.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">New Request hides when service requests are off. The status chip hides when job status is off.</div>
+      </div>
+      <h2 style="margin:28px 0 12px;font-size:18px;color:#14306E;">Not in this app change</h2>
+      <div style="background:#E8F1FD;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.45;">Payments and feedback have no phone screen. Start Repair and Mark Complete are unchanged. Cancel Job stays hidden from the technician.</div>
+    </div>
+  </foreignObject>
+</svg>

@@ -14,6 +14,9 @@ logging:
     com.acetelecom.repairdesk: debug
 
 app:
+  push:
+    # Service account stays outside git. The file is read only when a phone alert is sent.
+    firebase-credentials: ../secrets/firebase-service-account.json
   local-seed:
     # Shared password for the local test staff, technician, and customers.
     # The admin account keeps app.admin.default-password.

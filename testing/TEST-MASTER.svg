@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1280" viewBox="0 0 1100 1280" role="img" aria-labelledby="title desc">
+  <title id="title">RepairDesk test master - 23 Nov 2026</title>
+  <desc id="desc">Regression status for the 23 Nov 2026 release. The full grid is in TEST-MASTER.md.</desc>
+  <rect width="1100" height="1280" fill="#F6FAFF"/>
+  <rect width="1100" height="8" fill="#1552CC"/>
+  <foreignObject x="0" y="8" width="1100" height="1272">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;padding:36px 48px 48px;font-family:Segoe UI,Inter,sans-serif;color:#1B2A41;background:#F6FAFF;">
+      <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#1552CC;font-weight:600;">RepairDesk | Test master</div>
+      <h1 style="margin:8px 0 0;font-size:36px;line-height:1.15;font-weight:650;color:#14306E;">23 Nov 2026</h1>
+      <p style="margin:14px 0 0;font-size:16px;line-height:1.5;color:#3D4F68;">Local portal, local API, and the RepairDesk emulator. Every earlier case passed again. The new customer and service-history cases passed. Nothing failed.</p>
+      <h2 style="margin:28px 0 12px;font-size:18px;color:#14306E;">New cases</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:10px 14px;font-size:15px;">W-26 Customer App / Portal Settings. Three sections. Not saved. Pass</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:10px 14px;font-size:15px;">W-27 Quotation requests loads for admin and staff. Pass</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:10px 14px;font-size:15px;">A-18 Request quotation form opens. Not submitted. Pass</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:10px 14px;font-size:15px;">A-19 Service history lists completed visits. RD-2026000326 opened. Pass</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:10px 14px;font-size:15px;">P-17 Admin settings 200. Staff 403. Live tracking stays off. Pass</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:10px 14px;font-size:15px;">P-18 History 200 when on, 403 when off, then restored. Pass</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:10px 14px;font-size:15px;">P-19 Seven quotation device types. Pass</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-radius:8px;padding:10px 14px;font-size:15px;">P-20 Another customer's visit and an open job return 404. Pass</div>
+      </div>
+      <h2 style="margin:28px 0 12px;font-size:18px;color:#14306E;">Held back on purpose</h2>
+      <div style="background:#E8F1FD;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.45;">No new job was created. Start Repair and Mark Complete were not pressed. Travel and strict trip mode stayed on. The service-history switch was turned back on.</div>
+    </div>
+  </foreignObject>
+</svg>

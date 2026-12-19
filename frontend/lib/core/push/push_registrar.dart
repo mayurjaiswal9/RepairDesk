@@ -35,7 +35,13 @@ class PushRegistrar {
       final allowed = await NotificationPermission.request();
       if (!FirebasePushOptions.configured || !allowed) return;
       _started = true;
-      await Firebase.initializeApp(options: FirebasePushOptions.options);
+      await _ensureFirebase();
+      FirebaseMessaging.onMessage.listen((message) {
+        final title = message.notification?.title ?? 'Ace Smart Care';
+        final body = message.notification?.body ?? '';
+        if (body.isEmpty) return;
+        unawaited(NotificationPermission.show(title, body));
+      });
       FirebaseMessaging.onMessageOpenedApp.listen(_opened);
       final initial = await FirebaseMessaging.instance.getInitialMessage();
       if (initial != null) _opened(initial);
@@ -53,6 +59,11 @@ class PushRegistrar {
     } finally {
       _registering = false;
     }
+  }
+
+  Future<void> _ensureFirebase() async {
+    if (Firebase.apps.isNotEmpty) return;
+    await Firebase.initializeApp(options: FirebasePushOptions.options);
   }
 
   Future<void> unregister() async {

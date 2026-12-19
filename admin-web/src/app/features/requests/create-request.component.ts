@@ -142,7 +142,6 @@ export class CreateRequestComponent implements OnInit {
   });
 
   readonly brandLocked = computed(() => !this.form.controls.deviceCategoryId.value);
-  readonly isAdmin = computed(() => this.session.role() === 'ADMIN');
 
   readonly initials = computed(() => {
     const c = this.customer();
@@ -231,6 +230,7 @@ export class CreateRequestComponent implements OnInit {
       contactName: row.name?.trim() || row.username,
       contactMobile: row.mobile,
     });
+    this.applySavedAddress(row);
     this.form.controls.contactName.markAsTouched();
     this.form.controls.contactMobile.markAsTouched();
     this.formTick.update((n) => n + 1);
@@ -266,7 +266,18 @@ export class CreateRequestComponent implements OnInit {
     }
     this.customer.set(null);
     this.history.set([]);
-    this.form.patchValue({ contactName: '', contactMobile: '', contactEmail: '' });
+    this.form.patchValue({
+      contactName: '',
+      contactMobile: '',
+      contactEmail: '',
+      serviceAddress: '',
+      serviceLandmark: '',
+      serviceCity: '',
+      servicePincode: '',
+    });
+    this.pinLat.set(null);
+    this.pinLng.set(null);
+    this.pinSource.set(null);
     this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 
@@ -349,7 +360,7 @@ export class CreateRequestComponent implements OnInit {
 
   cancel(): void {
     if (this.form.dirty && !confirm('Leave without creating this request?')) return;
-    void this.router.navigateByUrl(this.session.role() === 'STAFF' ? '/dashboard' : '/requests');
+    void this.router.navigateByUrl('/requests');
   }
 
   createJob(): void {
@@ -414,6 +425,29 @@ export class CreateRequestComponent implements OnInit {
     if (place.addressLine.trim()) {
       this.form.controls.serviceAddress.setValue(place.addressLine.trim());
     }
+  }
+
+  private applySavedAddress(row: UserProfile): void {
+    const loc = row.serviceLocation;
+    const hasText = [loc?.addressLine, loc?.landmark, loc?.city, loc?.pincode].some((part) => !!part?.trim());
+    const hasPin = loc?.latitude != null && loc.longitude != null;
+    if (!loc || (!hasText && !hasPin)) return;
+    this.form.patchValue({
+      serviceAddress: loc.addressLine?.trim() ?? '',
+      serviceLandmark: loc.landmark?.trim() ?? '',
+      serviceCity: loc.city?.trim() ?? '',
+      servicePincode: loc.pincode?.trim() ?? '',
+    });
+    this.pinLat.set(hasPin ? loc.latitude! : null);
+    this.pinLng.set(hasPin ? loc.longitude! : null);
+    const source = loc.pinSource;
+    this.pinSource.set(
+      source === 'GEOCODED' || source === 'MANUAL_PIN' || source === 'CUSTOMER_LINK'
+        ? source
+        : hasPin
+          ? 'MANUAL_PIN'
+          : null,
+    );
   }
 
   moveNewPin(point: { latitude: number; longitude: number }): void {

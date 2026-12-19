@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1100" viewBox="0 0 1100 1100" role="img" aria-labelledby="title desc">
+  <title id="title">API release notes - 23 Nov 2026</title>
+  <desc id="desc">API 1.1.28-dev with customer portal settings, quotations, and service history.</desc>
+  <rect width="1100" height="1100" fill="#F6FAFF"/>
+  <rect width="1100" height="8" fill="#1552CC"/>
+  <foreignObject x="0" y="8" width="1100" height="1092">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;height:1092px;padding:36px 56px 48px;font-family:Segoe UI,Inter,sans-serif;color:#1B2A41;background:#F6FAFF;">
+      <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#1552CC;font-weight:600;">RepairDesk | API</div>
+      <h1 style="margin:8px 0 0;font-size:36px;line-height:1.15;font-weight:650;color:#14306E;">23 Nov 2026</h1>
+      <p style="margin:14px 0 0;font-size:16px;line-height:1.5;color:#3D4F68;">Deployed as repairdesk-api:1.1.28-dev, revision repairdesk-api-dev--0000037. Health is Healthy and ping returned 200. The database is at version 34. Environment variables are unchanged.</p>
+      <h2 style="margin:32px 0 12px;font-size:18px;color:#14306E;">Features</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">One settings row per shop. Live technician tracking defaults to off, so the current app stops showing the live map until the shop turns that switch on.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Customers can submit a quotation request. Staff and administrators can list them. Status stays Submitted.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Service history returns completed visits for the signed-in customer. Another customer's visit, or a job that is not completed, returns 404. The switch off returns 403.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">A completion time is stored once, when the job is completed.</div>
+      </div>
+      <h2 style="margin:28px 0 12px;font-size:18px;color:#14306E;">Left as it was</h2>
+      <div style="background:#E8F1FD;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.45;">Travel stays on. Strict trip mode stays on. The travel reminders and the 2.5 hour close are unchanged.</div>
+    </div>
+  </foreignObject>
+</svg>

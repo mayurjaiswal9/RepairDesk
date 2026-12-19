@@ -34,6 +34,9 @@ import com.acetelecom.repairdesk.feature.location.service.GeoMath;
 import com.acetelecom.repairdesk.feature.location.service.MapsService;
 import com.acetelecom.repairdesk.feature.location.service.MapsService.RouteEstimate;
 import com.acetelecom.repairdesk.feature.location.service.TechnicianPresenceService;
+import com.acetelecom.repairdesk.feature.notification.domain.NotificationEvent;
+import com.acetelecom.repairdesk.feature.notification.service.NotificationContext;
+import com.acetelecom.repairdesk.feature.notification.service.NotificationDispatcher;
 import com.acetelecom.repairdesk.feature.settings.domain.BusinessSettings;
 import com.acetelecom.repairdesk.feature.settings.repository.BusinessSettingsRepository;
 import com.acetelecom.repairdesk.feature.trip.domain.JobNoTripReason;
@@ -69,7 +72,6 @@ public class TripService {
 
     static final Duration LATE_POINTS_WINDOW = Duration.ofMinutes(30);
     static final Duration LATE_POINT_SLACK = Duration.ofMinutes(1);
-    static final Duration TRIP_TIMEOUT = Duration.ofHours(6);
     static final Duration PREVIOUS_JOB_WINDOW = Duration.ofHours(24);
     static final String NO_TRIP_MESSAGE = "No trip recorded for this job";
 
@@ -84,6 +86,10 @@ public class TripService {
     public record StartResult(TripResponse trip, boolean created) {
     }
 
+    /** {@code ended} trips were closed. {@code reminded} technicians were asked if they are still travelling. */
+    public record ActiveTripWatch(int ended, int reminded) {
+    }
+
     private final JobTripRepository trips;
     private final TripPointRepository points;
     private final JobNoTripReasonRepository noTripReasons;
@@ -93,6 +99,7 @@ public class TripService {
     private final BusinessSettingsRepository businessRepo;
     private final MapsService maps;
     private final TechnicianPresenceService presence;
+    private final NotificationDispatcher notifications;
     private final AuditService audit;
     private final TripViews views;
     private final Clock clock;
@@ -100,8 +107,8 @@ public class TripService {
     public TripService(JobTripRepository trips, TripPointRepository points,
             JobNoTripReasonRepository noTripReasons, JobRepository jobs, UserRepository users,
             LocationSettingsRepository locationRepo, BusinessSettingsRepository businessRepo,
-            MapsService maps, TechnicianPresenceService presence, AuditService audit,
-            TripViews views, Clock clock) {
+            MapsService maps, TechnicianPresenceService presence, NotificationDispatcher notifications,
+            AuditService audit, TripViews views, Clock clock) {
         this.trips = trips;
         this.points = points;
         this.noTripReasons = noTripReasons;
@@ -111,6 +118,7 @@ public class TripService {
         this.businessRepo = businessRepo;
         this.maps = maps;
         this.presence = presence;
+        this.notifications = notifications;
         this.audit = audit;
         this.views = views;
         this.clock = clock;
@@ -165,6 +173,11 @@ public class TripService {
             presence.reportTravelling(actor.id(), saved.getCompanyId(), saved.getStartLat(), saved.getStartLng(),
                     saved.getStartAccuracyM(), jobId, now);
         }
+        notifications.publish(NotificationEvent.TECHNICIAN_ON_THE_WAY, NotificationContext.create()
+                .customer(job.getCustomer().getId())
+                .technician(actor.id())
+                .reference(job.getReferenceNumber())
+                .job(job.getId()));
         return new StartResult(views.toResponse(saved, false), true);
     }
 
@@ -357,15 +370,45 @@ public class TripService {
         noTripReasons.save(row);
     }
 
-    /** Scheduled: running trips older than six hours end with TIMEOUT. */
-    public int endTimedOutTrips() {
+    /**
+     * Scheduled. Asks the technician at 30, 60, 90, and 120 minutes, then closes
+     * the trip at 2.5 hours and keeps the kilometres already recorded.
+     */
+    public ActiveTripWatch watchActiveTrips() {
         Instant now = clock.instant();
-        List<JobTrip> stale = trips.findByStatusAndStartedAtBefore(TripStatus.ACTIVE, now.minus(TRIP_TIMEOUT));
-        for (JobTrip trip : stale) {
-            finish(trip, TripEndReason.TIMEOUT, null, now);
-            trips.save(trip);
+        int ended = 0;
+        int reminded = 0;
+        for (JobTrip open : trips.findByStatus(TripStatus.ACTIVE)) {
+            JobTrip trip = trips.findForUpdate(open.getId()).orElse(null);
+            if (trip == null || trip.getStatus() != TripStatus.ACTIVE || trip.getStartedAt() == null) {
+                continue;
+            }
+            long ageMinutes = Duration.between(trip.getStartedAt(), now).toMinutes();
+            if (TravelWatch.timedOut(ageMinutes)) {
+                finish(trip, TripEndReason.TIMEOUT, null, now);
+                trips.save(trip);
+                notifyTravel(trip, NotificationEvent.TRAVEL_ENDED);
+                ended++;
+                continue;
+            }
+            int due = TravelWatch.dueNudge(ageMinutes, trip.getTravelNudgeMinutes());
+            if (due > 0) {
+                trip.setTravelNudgeMinutes(due);
+                trip.setUpdatedAt(now);
+                trips.save(trip);
+                notifyTravel(trip, NotificationEvent.TRAVEL_STILL_GOING);
+                reminded++;
+            }
         }
-        return stale.size();
+        return new ActiveTripWatch(ended, reminded);
+    }
+
+    private void notifyTravel(JobTrip trip, NotificationEvent event) {
+        String reference = jobs.findById(trip.getJobId()).map(Job::getReferenceNumber).orElse(null);
+        notifications.publish(event, NotificationContext.create()
+                .technician(trip.getTechnicianId())
+                .job(trip.getJobId())
+                .reference(reference));
     }
 
     /** Scheduled: deletes points older than each company's retention. Trip totals stay. */
@@ -396,6 +439,7 @@ public class TripService {
                 : settings.getRateTwoWheelerPaise());
         recalculate(trip, settings, trip.getStatus() == TripStatus.ENDED);
         trip.setUpdatedAt(now);
+        presence.stopTravelling(trip.getTechnicianId(), trip.getJobId());
     }
 
     /** {@code routeGaps} asks Google for gap distances; otherwise gaps use the straight-line estimate. */

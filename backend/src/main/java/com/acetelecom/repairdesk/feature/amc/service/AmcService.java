@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.acetelecom.repairdesk.common.error.ApiException;
 import com.acetelecom.repairdesk.common.error.ErrorCode;
+import com.acetelecom.repairdesk.feature.customerportal.service.CustomerPortalService;
 import com.acetelecom.repairdesk.feature.amc.domain.AmcContract;
 import com.acetelecom.repairdesk.feature.amc.domain.AmcReminder;
 import com.acetelecom.repairdesk.feature.amc.domain.AmcStage;
@@ -57,15 +58,18 @@ public class AmcService {
     private final SettingsService settings;
     private final NotificationDispatcher notifications;
     private final JdbcTemplate jdbc;
+    private final CustomerPortalService portal;
 
     public AmcService(AmcContractRepository contracts, AmcReminderRepository reminders, UserRepository users,
-            SettingsService settings, NotificationDispatcher notifications, JdbcTemplate jdbc) {
+            SettingsService settings, NotificationDispatcher notifications, JdbcTemplate jdbc,
+            CustomerPortalService portal) {
         this.contracts = contracts;
         this.reminders = reminders;
         this.users = users;
         this.settings = settings;
         this.notifications = notifications;
         this.jdbc = jdbc;
+        this.portal = portal;
     }
 
     public AmcListResponse list(String stage, UUID customerId) {
@@ -86,6 +90,9 @@ public class AmcService {
     }
 
     public AmcListResponse myContracts(AuthenticatedUser customer) {
+        if (!portal.current().isAmcVisible()) {
+            return new AmcListResponse(false, List.of());
+        }
         return list(null, customer.id());
     }
 
@@ -95,7 +102,7 @@ public class AmcService {
     }
 
     public AmcContractResponse myContract(UUID id, AuthenticatedUser customer) {
-        if (!settings.isAmcEnabled()) {
+        if (!settings.isAmcEnabled() || !portal.current().isAmcVisible()) {
             throw new ApiException(ErrorCode.NOT_FOUND, "Contract not found");
         }
         AmcContract contract = require(id);
@@ -278,7 +285,7 @@ public class AmcService {
     }
 
     private AmcContract owned(UUID id, AuthenticatedUser customer) {
-        if (!settings.isAmcEnabled()) {
+        if (!settings.isAmcEnabled() || !portal.current().isAmcVisible()) {
             throw new ApiException(ErrorCode.NOT_FOUND, "Contract not found");
         }
         AmcContract contract = require(id);

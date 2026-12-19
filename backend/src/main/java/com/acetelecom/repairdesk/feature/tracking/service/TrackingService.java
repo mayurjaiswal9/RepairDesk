@@ -19,6 +19,8 @@ import com.acetelecom.repairdesk.feature.job.repository.JobRepository;
 import com.acetelecom.repairdesk.feature.request.domain.RepairRequest;
 import com.acetelecom.repairdesk.feature.request.domain.RequestStatus;
 import com.acetelecom.repairdesk.feature.request.repository.RepairRequestRepository;
+import com.acetelecom.repairdesk.feature.customerportal.domain.CustomerPortalSettings;
+import com.acetelecom.repairdesk.feature.customerportal.service.CustomerPortalService;
 import com.acetelecom.repairdesk.feature.location.domain.ServiceLocation;
 import com.acetelecom.repairdesk.feature.tracking.dto.CustomerLiveTrack;
 import com.acetelecom.repairdesk.feature.tracking.dto.RepairDetail;
@@ -58,10 +60,12 @@ public class TrackingService {
     private final JobTripRepository trips;
     private final TripViews tripViews;
     private final UserRepository users;
+    private final CustomerPortalService portal;
 
     public TrackingService(RepairRequestRepository requestRepo, JobRepository jobRepo,
             AuditEventRepository auditRepo, AuditService auditService,
-            JobTripRepository trips, TripViews tripViews, UserRepository users) {
+            JobTripRepository trips, TripViews tripViews, UserRepository users,
+            CustomerPortalService portal) {
         this.requestRepo = requestRepo;
         this.jobRepo = jobRepo;
         this.auditRepo = auditRepo;
@@ -69,6 +73,7 @@ public class TrackingService {
         this.trips = trips;
         this.tripViews = tripViews;
         this.users = users;
+        this.portal = portal;
     }
 
     public List<RepairListItem> list(UUID customerId) {
@@ -77,15 +82,17 @@ public class TrackingService {
                         Pageable.unpaged())
                 .getContent();
 
+        CustomerPortalSettings shop = portal.current();
         List<RepairListItem> items = new ArrayList<>();
         for (RepairRequest req : requests) {
-            String label = resolveLabel(req);
+            Shown shown = resolveLabel(req, shop);
             items.add(new RepairListItem(
                     req.getReferenceNumber(),
                     req.getDeviceCategory().getName(),
-                    label,
+                    shown.label(),
                     req.getSubmittedAt(),
-                    req.getUpdatedAt()));
+                    req.getUpdatedAt(),
+                    shown.show()));
         }
         // Sort newest-updated first; guard against null updatedAt on brand-new records.
         items.sort(Comparator.comparing(RepairListItem::updatedAt,
@@ -101,19 +108,20 @@ public class TrackingService {
             throw new ApiException(ErrorCode.FORBIDDEN, "Access denied");
         }
 
-        String label = resolveLabel(req);
+        CustomerPortalSettings shop = portal.current();
+        Shown shown = resolveLabel(req, shop);
         RepairDetail.AppointmentInfo appointment = null;
 
-        // Check if there's a job (post-approval) with an appointment
         var jobOpt = jobRepo.findByRequestId(req.getId());
-        if (jobOpt.isPresent()) {
-            Job job = jobOpt.get();
-            label = JOB_LABELS.getOrDefault(job.getStatus().name(), job.getStatus().name());
-            // Appointment info pulled from audit/job — simplified for V1
-            // Full appointment integration happens in SCH-001+
+        String technicianName = null;
+        if (shop.isTechnicianDetails()) {
+            technicianName = jobOpt
+                    .map(job -> job.getAssignedTechnician())
+                    .map(person -> person.getName())
+                    .filter(name -> name != null && !name.isBlank())
+                    .orElse(null);
         }
 
-        // Build status history from audit events
         List<RepairDetail.StatusHistoryItem> history = new ArrayList<>();
         history.addAll(
                 auditRepo.findByEntityTypeAndEntityIdOrderByCreatedAtAsc("REQUEST", req.getId())
@@ -125,6 +133,7 @@ public class TrackingService {
                 history.addAll(
                         auditRepo.findByEntityTypeAndEntityIdOrderByCreatedAtAsc("JOB", job.getId())
                                 .stream()
+                                .filter(e -> showJobEvent(e.getAction(), shop.isJobStatus()))
                                 .map(e -> new RepairDetail.StatusHistoryItem(
                                         e.getAction(), null, e.getCreatedAt()))
                                 .toList()));
@@ -137,7 +146,7 @@ public class TrackingService {
                 req.getDeviceBrand(),
                 req.getDeviceModel(),
                 req.getIssueDescription(),
-                label,
+                shown.label(),
                 req.getStatus() == RequestStatus.INFORMATION_REQUIRED,
                 appointment,
                 req.getStatus() == RequestStatus.REJECTED ? req.getCustomerFacingMessage() : null,
@@ -145,7 +154,9 @@ public class TrackingService {
                         ? req.getInfoRequestedMessage() : null,
                 history,
                 req.getSubmittedAt(),
-                req.getUpdatedAt());
+                req.getUpdatedAt(),
+                shown.show(),
+                technicianName);
     }
 
     /**
@@ -157,6 +168,10 @@ public class TrackingService {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Repair not found"));
         if (!req.getCustomer().getId().equals(customerId)) {
             throw new ApiException(ErrorCode.FORBIDDEN, "Access denied");
+        }
+        CustomerPortalSettings shop = portal.current();
+        if (!shop.isLiveTracking()) {
+            return CustomerLiveTrack.idle();
         }
         var jobOpt = jobRepo.findByRequestId(req.getId());
         if (jobOpt.isEmpty()) {
@@ -180,7 +195,9 @@ public class TrackingService {
             longitude = trip.getStartLng();
         }
         ServiceLocation pin = job.getServiceLocation();
-        String name = TripViews.displayName(users.findById(trip.getTechnicianId()).orElse(null));
+        String name = shop.isTechnicianDetails()
+                ? TripViews.displayName(users.findById(trip.getTechnicianId()).orElse(null))
+                : null;
         return new CustomerLiveTrack(
                 true,
                 name,
@@ -212,13 +229,36 @@ public class TrackingService {
         auditService.record(actor, "REQUEST", req.getId(), "INFO_PROVIDED", message);
     }
 
-    private String resolveLabel(RepairRequest req) {
-        if (req.getStatus() == RequestStatus.APPROVED) {
-            // Check job status for a more specific label
-            return jobRepo.findByRequestId(req.getId())
-                    .map(j -> JOB_LABELS.getOrDefault(j.getStatus().name(), "In Progress"))
-                    .orElse(REQUEST_LABELS.get("APPROVED"));
+    private Shown resolveLabel(RepairRequest req, CustomerPortalSettings shop) {
+        if (req.getStatus() != RequestStatus.APPROVED) {
+            return new Shown(
+                    REQUEST_LABELS.getOrDefault(req.getStatus().name(), req.getStatus().name()),
+                    true);
         }
-        return REQUEST_LABELS.getOrDefault(req.getStatus().name(), req.getStatus().name());
+        if (!shop.isJobStatus()) {
+            return new Shown("Request received", false);
+        }
+        return jobRepo.findByRequestId(req.getId())
+                .map(job -> new Shown(
+                        JOB_LABELS.getOrDefault(job.getStatus().name(), REQUEST_LABELS.get("APPROVED")),
+                        true))
+                .orElse(new Shown(REQUEST_LABELS.get("APPROVED"), true));
+    }
+
+    private static boolean showJobEvent(String action, boolean jobStatus) {
+        if ("CANCELLED".equals(action)) {
+            return true;
+        }
+        if (!jobStatus) {
+            return false;
+        }
+        return switch (action) {
+            case "CREATED", "ASSIGNED", "APPOINTMENT_SCHEDULED", "APPOINTMENT_RESCHEDULED",
+                    "APPOINTMENT_CANCELLED", "STARTED", "AWAITING_PARTS", "RESUMED", "COMPLETED" -> true;
+            default -> false;
+        };
+    }
+
+    private record Shown(String label, boolean show) {
     }
 }

@@ -13,6 +13,7 @@ Thumbs.db
 .env.*
 *.local
 deploy/azure/.secrets.*
+secrets/
 
 # ---- Node ----
 node_modules/
@@ -50,3 +51,13 @@ frontend/**/GeneratedPluginRegistrant.*
 
 # Built APKs stay on disk, not in git
 *.apk
+testing/releases/**/*.jar
+testing/releases/**/*.zip
+
+# Local regression output
+testing/regression/last-run.md
+testing/regression/out/
+admin-web/e2e/.auth/
+admin-web/playwright-report/
+admin-web/test-results/
+admin-web/blob-report/

@@ -23,7 +23,9 @@ public record RepairDetail(
         String infoRequestedMessage,
         List<StatusHistoryItem> statusHistory,
         Instant submittedAt,
-        Instant updatedAt) {
+        Instant updatedAt,
+        boolean showStatus,
+        String technicianName) {
 
     public record AppointmentInfo(
             LocalDate scheduledDate,

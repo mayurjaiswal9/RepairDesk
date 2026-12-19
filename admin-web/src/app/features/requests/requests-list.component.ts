@@ -80,7 +80,10 @@ export class RequestsListComponent implements OnInit {
 
   readonly searchCtrl = new FormControl('', { nonNullable: true });
 
-  readonly isAdmin = computed(() => this.session.role() === 'ADMIN');
+  readonly canOpen = computed(() => {
+    const role = this.session.role();
+    return role === 'ADMIN' || role === 'STAFF';
+  });
   readonly activeStatus = signal<string | undefined>('PENDING_REVIEW');
   readonly activeQ = signal<string>('');
   readonly activeCategory = signal<string>('');
@@ -139,7 +142,7 @@ export class RequestsListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if (!this.isAdmin()) {
+    if (!this.canOpen()) {
       this.state.set('forbidden');
       return;
     }

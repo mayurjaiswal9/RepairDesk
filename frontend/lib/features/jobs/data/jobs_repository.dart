@@ -60,15 +60,23 @@ class JobSummary {
       );
 }
 
-class OpenJobDay {
-  final String date;
+class OpenCarryover {
   final int count;
+  final int olderThanDays;
+  final String? through;
 
-  const OpenJobDay({required this.date, required this.count});
+  const OpenCarryover({
+    required this.count,
+    required this.olderThanDays,
+    this.through,
+  });
 
-  factory OpenJobDay.fromJson(Map<String, dynamic> json) => OpenJobDay(
-        date: json['date'] as String,
-        count: (json['count'] as num).toInt(),
+  bool get visible => count > 0 && through != null && through!.isNotEmpty;
+
+  factory OpenCarryover.fromJson(Map<String, dynamic> json) => OpenCarryover(
+        count: (json['count'] as num?)?.toInt() ?? 0,
+        olderThanDays: (json['olderThanDays'] as num?)?.toInt() ?? 5,
+        through: json['through'] as String?,
       );
 }
 
@@ -187,11 +195,10 @@ class JobsRepository {
     }
   }
 
-  Future<List<OpenJobDay>> openCarryover() async {
+  Future<OpenCarryover> openCarryover() async {
     try {
       final res = await _dio.get<Map<String, dynamic>>('/jobs/carryover');
-      final days = res.data?['days'] as List<dynamic>? ?? const [];
-      return days.cast<Map<String, dynamic>>().map(OpenJobDay.fromJson).toList();
+      return OpenCarryover.fromJson(res.data ?? const {});
     } on DioException catch (e) {
       throw e.error is AppException
           ? e.error as AppException

@@ -23,6 +23,7 @@ import '../../trips/presentation/my_trips_screen.dart';
 import '../../notifications/data/unread_count_provider.dart';
 import '../../notifications/presentation/notifications_screen.dart';
 import '../../requests/presentation/request_queue_screen.dart';
+import '../../alerts/presentation/alert_preferences_screen.dart';
 import '../../scheduling/presentation/calendar_screen.dart';
 import '../data/dashboard_repository.dart';
 
@@ -199,6 +200,15 @@ class _StaffDashboard extends ConsumerWidget {
               subtitle: 'Search customer profiles and history',
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const CustomersScreen()),
+              ),
+            ),
+          if (Roles.isStaffOrAdmin(role))
+            _NavTile(
+              icon: Icons.notifications_active_outlined,
+              label: 'My alerts',
+              subtitle: 'Phone popups and text messages for your account',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AlertPreferencesScreen()),
               ),
             ),
           if (Roles.isAdmin(role)) ...[

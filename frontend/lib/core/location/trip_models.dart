@@ -534,7 +534,7 @@ String tripStatusLabel(Trip trip) => switch (trip.status) {
           'GEOFENCE' => 'Arrived (at the customer)',
           'JOB_STARTED' => 'Ended at Start job',
           'REPLACED' => 'Ended by the next trip',
-          'TIMEOUT' => 'Ended after 6 hours',
+          'TIMEOUT' => 'Ended after 2.5 hours',
           _ => 'Ended',
         },
     };

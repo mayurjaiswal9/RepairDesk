@@ -14,6 +14,10 @@ export interface BusinessSettings {
   bookingHorizonDays: number;
   /** When true, the phone hides End day and the server closes the day at 8:00 PM. Default on. */
   autoEndDay?: boolean | null;
+  /** When true, customers can see Assigned to Technician. Off until this shop turns it on. */
+  shareAssignedStatus?: boolean | null;
+  /** When true, customers can see Appointment Scheduled. Off until this shop turns it on. */
+  shareScheduledStatus?: boolean | null;
   updatedAt?: string | null;
   version?: number;
 }
@@ -26,6 +30,8 @@ export interface UpdateSettingsBody {
   slotDurationMinutes?: number;
   bookingHorizonDays?: number;
   autoEndDay?: boolean;
+  shareAssignedStatus?: boolean;
+  shareScheduledStatus?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

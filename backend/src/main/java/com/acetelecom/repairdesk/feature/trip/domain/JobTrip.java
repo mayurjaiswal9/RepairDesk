@@ -78,6 +78,10 @@ public class JobTrip extends TenantEntity {
     @Column(name = "end_reason", length = 20)
     private TripEndReason endReason;
 
+    /** Highest reminder already sent: 0, 30, 60, 90, or 120 minutes. */
+    @Column(name = "travel_nudge_minutes", nullable = false)
+    private int travelNudgeMinutes;
+
     @Column(name = "tracked_distance_m", nullable = false)
     private int trackedDistanceM;
 

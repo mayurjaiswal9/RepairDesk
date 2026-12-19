@@ -1,0 +1,141 @@
+@if (state() === 'forbidden') {
+  <div class="state-panel">
+    <h1 class="display">Customer App / Portal Settings</h1>
+    <p>These settings are limited to administrators.</p>
+    <a routerLink="/dashboard" class="primary-btn">Back to dashboard</a>
+  </div>
+} @else if (state() === 'error' && !draft()) {
+  <div class="state-panel error" role="alert">
+    <h1 class="display">Couldn't load customer app settings</h1>
+    <p>{{ error()?.message }}</p>
+    <button type="button" class="primary-btn" (click)="load()">Retry</button>
+  </div>
+} @else if (state() === 'loading' || !draft()) {
+  <div class="form-shell" aria-busy="true">
+    <div class="skel skel-block"></div>
+    <div class="skel skel-block"></div>
+  </div>
+} @else {
+  <div class="page-header">
+    <div>
+      <h1 class="display">Customer App / Portal Settings</h1>
+      <p class="meta">One set of switches for every customer of this shop.</p>
+    </div>
+    <a routerLink="/settings" class="ghost-btn">Business Settings</a>
+  </div>
+
+  <div class="layout">
+    <div class="form-shell">
+      <section class="section">
+        <div class="section-head"><h2>Customer actions</h2></div>
+        @for (row of actions; track row.key) {
+          <div class="switch-row">
+            <div>
+              <strong>{{ row.label }}</strong>
+              <p>{{ row.description }}</p>
+            </div>
+            <mat-slide-toggle
+              [checked]="draft()![row.key]"
+              [disabled]="saving()"
+              (change)="setSwitch(row.key, $event.checked)"
+            ></mat-slide-toggle>
+          </div>
+        }
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Customer visibility</h2></div>
+        @for (row of visibility; track row.key) {
+          <div class="switch-row">
+            <div>
+              <strong>{{ row.label }}</strong>
+              <p>{{ row.description }}</p>
+            </div>
+            <mat-slide-toggle
+              [checked]="draft()![row.key]"
+              [disabled]="saving()"
+              (change)="setSwitch(row.key, $event.checked)"
+            ></mat-slide-toggle>
+          </div>
+        }
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Customer notifications</h2></div>
+        <p class="helper">These notices stay independent of the visibility switches above.</p>
+        @for (row of notices; track row.key) {
+          <div class="switch-row">
+            <div>
+              <strong>{{ row.label }}</strong>
+              <p>{{ row.description }}</p>
+            </div>
+            <mat-slide-toggle
+              [checked]="draft()![row.key]"
+              [disabled]="saving()"
+              (change)="setSwitch(row.key, $event.checked)"
+            ></mat-slide-toggle>
+          </div>
+        }
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Quotation device types</h2>
+          <span class="hint">Saved as you add, rename, or remove them.</span>
+        </div>
+        <p class="helper">Customers choose from this list. Names cannot be repeated in this shop.</p>
+        @if (deviceTypes().length === 0) {
+          <p class="helper">No device types yet. Add one before customers can request a quotation.</p>
+        }
+        <ul class="types">
+          @for (row of deviceTypes(); track row.id) {
+            <li>
+              @if (editing() === row.id) {
+                <input [ngModel]="editName()" (ngModelChange)="editName.set($event)" maxlength="80" />
+                <button type="button" class="primary-btn" [disabled]="typeBusy()" (click)="saveEdit(row)">Save</button>
+                <button type="button" class="ghost-btn" (click)="editing.set(null)">Cancel</button>
+              } @else {
+                <span>{{ row.name }}</span>
+                <button type="button" class="ghost-btn" [disabled]="typeBusy()" (click)="startEdit(row)">Edit</button>
+                <button type="button" class="ghost-btn" [disabled]="typeBusy()" (click)="removeType(row)">Remove</button>
+              }
+            </li>
+          }
+        </ul>
+        <div class="add-type">
+          <input
+            [ngModel]="newType()"
+            (ngModelChange)="newType.set($event)"
+            maxlength="80"
+            placeholder="New device type"
+            (keydown.enter)="addType()"
+          />
+          <button type="button" class="primary-btn" [disabled]="typeBusy() || !newType().trim()" (click)="addType()">
+            Add
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="preview">
+      <h2>Preview</h2>
+      <p>This uses the switches on this page, including changes you have not saved. Payments and feedback are saved here. The app does not have those screens yet.</p>
+      @if (preview().length === 0) {
+        <p>Customers would not see any of these sections.</p>
+      } @else {
+        <ul>
+          @for (item of preview(); track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    </aside>
+  </div>
+
+  <div class="footer">
+    <span class="dirty">{{ dirty() ? 'Unsaved switch changes' : '' }}</span>
+    <button type="button" class="primary-btn" [disabled]="saving() || !dirty()" (click)="save()">
+      {{ saving() ? 'Saving…' : 'Save changes' }}
+    </button>
+  </div>
+}

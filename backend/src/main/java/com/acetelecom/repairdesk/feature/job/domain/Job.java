@@ -1,5 +1,6 @@
 package com.acetelecom.repairdesk.feature.job.domain;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -89,6 +90,10 @@ public class Job extends TenantEntity {
 
     @Column(name = "resolution_summary", columnDefinition = "text")
     private String resolutionSummary;
+
+    /** Set once, when the job is marked complete. Later edits do not move this time. */
+    @Column(name = "completed_at")
+    private Instant completedAt;
 
     @Column(name = "cancellation_reason", columnDefinition = "text")
     private String cancelReason;

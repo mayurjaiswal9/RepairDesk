@@ -66,9 +66,10 @@ class RepairDetailScreen extends ConsumerWidget {
                           showPanel ? AppTheme.spaceS : AppTheme.spaceM,
                     ),
                     children: [
-                      // ── Status banner ──────────────────────────────
-                      _StatusBanner(status: detail.friendlyStatus),
-                      const SizedBox(height: AppTheme.spaceM),
+                      if (detail.showStatus) ...[
+                        _StatusBanner(status: detail.friendlyStatus),
+                        const SizedBox(height: AppTheme.spaceM),
+                      ],
 
                       _LiveTrack(referenceNumber: referenceNumber),
 
@@ -95,6 +96,10 @@ class RepairDetailScreen extends ConsumerWidget {
                           _InfoRow(
                               label: 'Type',
                               value: detail.deviceCategoryName),
+                          if ((detail.technicianName ?? '').trim().isNotEmpty)
+                            _InfoRow(
+                                label: 'Technician',
+                                value: detail.technicianName!.trim()),
                           if (detail.deviceBrand != null ||
                               detail.deviceModel != null)
                             _InfoRow(
@@ -467,6 +472,9 @@ class _TimelineItem extends StatelessWidget {
     'CANCELLED': 'Request cancelled',
     'CREATED': 'Job created',
     'ASSIGNED': 'Technician assigned',
+    'APPOINTMENT_SCHEDULED': 'Appointment scheduled',
+    'APPOINTMENT_RESCHEDULED': 'Appointment moved',
+    'APPOINTMENT_CANCELLED': 'Appointment cancelled',
     'STARTED': 'Repair started',
     'AWAITING_PARTS': 'Waiting for parts',
     'RESUMED': 'Repair resumed',

@@ -3,12 +3,26 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CustomerHistory, UserProfile } from '../models/dashboard.models';
+import { ServiceLocation } from '../models/request.models';
+
+export interface CreateCustomerAmc {
+  site: string;
+  equipment: string;
+  startsOn: string;
+  endsOn: string;
+  visitsIncluded: number;
+  visitsUsed: number;
+  labourCovered: boolean;
+  partsCovered: boolean;
+}
 
 export interface CreateCustomerBody {
   name: string;
   mobile: string;
   username?: string;
   password?: string;
+  serviceLocation?: ServiceLocation;
+  amc?: CreateCustomerAmc;
 }
 
 export interface CreateCustomerResponse {
@@ -20,6 +34,8 @@ export interface CreateCustomerResponse {
   status: string;
   mustChangePassword: boolean;
   generatedPassword?: string | null;
+  amcContractId?: string | null;
+  amcReferenceNumber?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

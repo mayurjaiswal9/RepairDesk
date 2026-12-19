@@ -3,6 +3,7 @@ package com.acetelecom.repairdesk.feature.request.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -53,6 +54,7 @@ class RepairRequestServiceTest {
     @Mock private JobService jobService;
     @Mock private NotificationDispatcher notifications;
     @Mock private ServiceLocationApplier locationApplier;
+    @Mock private com.acetelecom.repairdesk.feature.customerportal.service.CustomerPortalService portal;
 
     private RepairRequestService service;
     private AuthenticatedUser customerActor;
@@ -61,7 +63,7 @@ class RepairRequestServiceTest {
     @BeforeEach
     void setUp() {
         service = new RepairRequestService(requestRepo, categoryRepo,
-                userRepo, jobRepo, jdbc, auditService, jobService, notifications, locationApplier);
+                userRepo, jobRepo, jdbc, auditService, jobService, notifications, locationApplier, portal);
 
         UUID customerId = UUID.randomUUID();
         customerActor = new AuthenticatedUser(customerId, "cust1", "CUSTOMER");
@@ -256,6 +258,25 @@ class RepairRequestServiceTest {
         assertThat(res.status()).isEqualTo(RequestStatus.PENDING_REVIEW);
         assertThat(res.jobId()).isNull();
         verify(jobService, never()).approve(any(), any(), any(), any());
+        verify(portal).requireServiceRequests();
+    }
+
+    @Test
+    void create_customerApp_rejectedWhenTheShopTurnsRequestsOff() {
+        doThrow(new ApiException(com.acetelecom.repairdesk.common.error.ErrorCode.FORBIDDEN,
+                "This shop is not taking customer service requests"))
+                .when(portal).requireServiceRequests();
+        CreateRequestDto dto = new CreateRequestDto(
+                UUID.randomUUID(), "Meera Rao", "9800001001", null,
+                null, null, null, null, null,
+                "Camera in the lobby has no picture.",
+                LocalDate.now().plusDays(1), LocalTime.of(11, 0),
+                null, true, "HIGH", null, null, null);
+
+        assertThatThrownBy(() -> service.create(dto, customerActor))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("not taking");
+        verify(requestRepo, never()).save(any());
     }
 
     // ── Builders ──────────────────────────────────────────────────────────────

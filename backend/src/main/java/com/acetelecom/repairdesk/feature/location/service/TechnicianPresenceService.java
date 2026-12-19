@@ -69,6 +69,20 @@ public class TechnicianPresenceService {
                 recordedAt);
     }
 
+    /** Live Track follows TRAVELLING. Ending the trip for this job takes the pin off that map. */
+    @Transactional
+    public void stopTravelling(UUID technicianId, UUID jobId) {
+        if (technicianId == null || jobId == null) {
+            return;
+        }
+        repo.findById(technicianId).ifPresent(row -> {
+            if (row.getState() == PresenceState.TRAVELLING && jobId.equals(row.getJobId())) {
+                row.setState(null);
+                repo.save(row);
+            }
+        });
+    }
+
     /** The Locations tab keeps this share for two days. */
     private void remember(UUID userId, UUID companyId, double latitude, double longitude, Double accuracyM,
             UUID jobId, PresenceState state, Instant recordedAt) {

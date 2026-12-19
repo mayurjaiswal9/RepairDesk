@@ -322,18 +322,7 @@ class JobServiceTest {
     // ── Builders ──────────────────────────────────────────────────────────────
 
     @Test
-    void oneOpenJobFromAPreviousDayIsListedOnThatIndiaDate() {
-        when(jobRepo.findOpenCreatedBefore(any(), isNull())).thenReturn(List.of(
-                Instant.parse("2026-11-03T19:00:00Z")));
-
-        OpenJobCarryoverResponse result = jobService.openFromPreviousDays(staffActor);
-
-        assertThat(result.days()).containsExactly(
-                new OpenJobCarryoverResponse.Day(LocalDate.of(2026, 11, 4), 1));
-    }
-
-    @Test
-    void openJobsAreGroupedByIndiaDateAndTechniciansSeeOnlyTheirOwn() {
+    void openJobsOlderThanFiveDaysAreOneTotal() {
         when(jobRepo.findOpenCreatedBefore(any(), eq(techActor.id()))).thenReturn(List.of(
                 Instant.parse("2026-11-01T20:00:00Z"),
                 Instant.parse("2026-11-03T18:30:00Z"),
@@ -341,9 +330,20 @@ class JobServiceTest {
 
         OpenJobCarryoverResponse result = jobService.openFromPreviousDays(techActor);
 
-        assertThat(result.days()).containsExactly(
-                new OpenJobCarryoverResponse.Day(LocalDate.of(2026, 11, 2), 1),
-                new OpenJobCarryoverResponse.Day(LocalDate.of(2026, 11, 4), 2));
+        assertThat(result.days()).isEmpty();
+        assertThat(result.count()).isEqualTo(3);
+        assertThat(result.olderThanDays()).isEqualTo(5);
+        assertThat(result.through()).isEqualTo(LocalDate.now(com.acetelecom.repairdesk.common.time.IndiaDay.ZONE).minusDays(6));
+    }
+
+    @Test
+    void noOpenJobsOlderThanFiveDaysLeavesTheWarningOff() {
+        when(jobRepo.findOpenCreatedBefore(any(), isNull())).thenReturn(List.of());
+
+        OpenJobCarryoverResponse result = jobService.openFromPreviousDays(staffActor);
+
+        assertThat(result.count()).isZero();
+        assertThat(result.through()).isNull();
     }
 
     private RepairRequest buildRequest(UUID id, RequestStatus status) {

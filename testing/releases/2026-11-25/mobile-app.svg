@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="960" viewBox="0 0 1100 960" role="img" aria-labelledby="title desc">
+  <title id="title">Phone app release notes - 25 Nov 2026</title>
+  <desc id="desc">Ace Smart Care 1.1.8 one older-jobs warning, technician filter, and personal alerts.</desc>
+  <rect width="1100" height="860" fill="#F6FAFF"/>
+  <rect width="1100" height="8" fill="#1552CC"/>
+  <foreignObject x="0" y="8" width="1100" height="952">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;height:952px;padding:36px 56px 48px;font-family:Segoe UI,Inter,sans-serif;color:#1B2A41;background:#F6FAFF;">
+      <div style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#1552CC;font-weight:600;">RepairDesk | Phone app</div>
+      <h1 style="margin:8px 0 0;font-size:36px;line-height:1.15;font-weight:650;color:#14306E;">25 Nov 2026</h1>
+      <p style="margin:14px 0 0;font-size:16px;line-height:1.5;color:#3D4F68;">Ace Smart Care 1.1.8+10. The production APK in this folder is ace-smart-care-1.1.8.apk, built against the live API.</p>
+      <h2 style="margin:32px 0 12px;font-size:18px;color:#14306E;">Features</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Jobs and Repair Requests show one warning row for open jobs older than 5 days. The row does not expand.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Jobs for staff and admin has a Technician filter. It starts on All technicians. A technician still sees only their own jobs.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">Today and All dates are removed from Jobs. From and To remain.</div>
+        <div style="background:#fff;border:1px solid #D9E4F3;border-left:4px solid #1552CC;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.45;">My alerts lets admin and staff turn phone popups and SMS on for their own account. Both start off.</div>
+      </div>
+      <h2 style="margin:28px 0 12px;font-size:18px;color:#14306E;">Emulator check</h2>
+      <div style="background:#E8F1FD;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.45;">Staff opened Jobs. The technician list included Ravi Kumar. From 11 Nov to 25 Nov, Ravi's list showed RD-2026000403. Today and All dates were not on the page.</div>
+    </div>
+  </foreignObject>
+</svg>

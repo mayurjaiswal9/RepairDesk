@@ -60,6 +60,14 @@ public class BusinessSettings implements CompanyScoped {
     @Column(name = "amc_enabled", nullable = false)
     private boolean amcEnabled = true;
 
+    /** When true, the customer can see that a technician was assigned. Off until the shop turns it on. */
+    @Column(name = "share_assigned_status", nullable = false)
+    private boolean shareAssignedStatus = false;
+
+    /** When true, the customer can see that an appointment was scheduled. Off until the shop turns it on. */
+    @Column(name = "share_scheduled_status", nullable = false)
+    private boolean shareScheduledStatus = false;
+
     @Column(name = "shop_lat")
     private Double shopLat;
 

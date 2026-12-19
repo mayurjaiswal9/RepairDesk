@@ -12,14 +12,17 @@
         <p class="meta" aria-live="polite">{{ summary() }}</p>
       }
     </div>
-    <button type="button" class="ghost-btn" (click)="refresh()" [disabled]="refetching()" aria-label="Refresh">
+    <div class="header-actions">
+      <a class="primary-btn" routerLink="/customers/new">Create customer</a>
+      <button type="button" class="ghost-btn" (click)="refresh()" [disabled]="refetching()" aria-label="Refresh">
       @if (refetching()) {
         <mat-spinner diameter="18"></mat-spinner>
       } @else {
         <mat-icon>refresh</mat-icon>
       }
       Refresh
-    </button>
+      </button>
+    </div>
   </div>
 
   <div class="filter-bar">
@@ -60,7 +63,8 @@
     <div class="state-panel">
       <div class="icon" aria-hidden="true">👥</div>
       <h2>No customers yet</h2>
-      <p>Customers appear here once they register in the mobile app.</p>
+      <p>Create a customer here, or they appear after they register in the mobile app.</p>
+      <a class="primary-btn" routerLink="/customers/new">Create customer</a>
     </div>
   } @else if (filteredEmpty()) {
     <div class="state-panel">

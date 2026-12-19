@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Annual maintenance — admin and staff</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 15mm 18mm 15mm;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #1b2a41;
+    font-family: "Segoe UI", Calibri, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1, h2, h3, p { margin: 0; }
+  h2 {
+    margin: 18px 0 8px;
+    padding-top: 10px;
+    border-top: 2.5px solid #1552cc;
+    color: #14306e;
+    font-size: 16pt;
+    line-height: 1.2;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    margin: 12px 0 4px;
+    color: #1552cc;
+    font-size: 12pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 8px; }
+  strong { font-weight: 650; }
+  ol, ul { margin: 4px 0 10px; padding-left: 1.15em; }
+  li { margin: 0 0 4px; }
+  a { color: inherit; text-decoration: none; }
+
+  .cover {
+    page-break-after: always;
+    break-after: page;
+    min-height: 248mm;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #1552cc;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 10pt;
+  }
+  .mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: #1552cc;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    letter-spacing: 0;
+    font-weight: 700;
+  }
+  .cover h1 {
+    margin-top: 28mm;
+    font-size: 36pt;
+    line-height: 1.05;
+    color: #14306e;
+    letter-spacing: -0.02em;
+  }
+  .lede {
+    margin-top: 14px;
+    max-width: 150mm;
+    font-size: 13pt;
+    line-height: 1.4;
+    color: #1b2a41;
+  }
+  .meta {
+    margin-top: 10px;
+    color: #6b7a90;
+    font-size: 10.5pt;
+  }
+  .facts {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .fact {
+    background: #f6faff;
+    border: 1px solid #d9e4f3;
+    border-top: 3px solid #1552cc;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .fact b {
+    display: block;
+    color: #14306e;
+    margin-bottom: 3px;
+  }
+  .fact span { color: #1b2a41; font-size: 9.5pt; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    font-size: 9.5pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #14306e;
+    color: #fff;
+    text-align: left;
+    font-weight: 650;
+    padding: 6px 8px;
+  }
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #d9e4f3;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f6faff; }
+
+  figure {
+    margin: 8px 0 14px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  figure img {
+    display: block;
+    border: 1px solid #d9e4f3;
+    border-radius: 8px;
+    background: #f6faff;
+  }
+  img.web { width: 100%; }
+  img.phone { width: 62mm; margin: 0 auto; }
+  figcaption {
+    margin-top: 4px;
+    color: #6b7a90;
+    font-size: 8.5pt;
+  }
+  .phones {
+    display: flex;
+    gap: 8mm;
+    align-items: flex-start;
+    justify-content: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .phones figure { margin: 0; }
+  .callout {
+    background: #f6faff;
+    border-left: 3px solid #1552cc;
+    padding: 8px 12px;
+    margin: 8px 0 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .callout p:last-child { margin: 0; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="brand"><span class="mark">RD</span> ACE TELECOM · REPAIRDESK</div>
+  <h1>Annual maintenance</h1>
+  <p class="lede">A guide for admin and staff. How a contract is added, how a customer renews it from Ace Smart Care, and how that request lands on the AMC page.</p>
+  <p class="meta">Screenshots from the local workshop, 8 Nov 2026.</p>
+  <div class="facts">
+    <div class="fact"><b>On by default</b><span>An admin can turn it off in Business Settings. Staff do not see that switch.</span></div>
+    <div class="fact"><b>Last 30 days</b><span>The customer can apply only while the contract is Expiring.</span></div>
+    <div class="fact"><b>Next term</b><span>Staff send a price, the customer answers, then staff confirm the new dates.</span></div>
+  </div>
+</section>
+
+<p>Annual maintenance is a contract between the workshop and a customer who is already in RepairDesk. It records the site, the equipment, the dates, how many visits are included, and whether labour and parts are covered. When the contract is in its last 30 days, the customer can apply to renew it from Ace Smart Care. That request appears on the AMC page, where staff send a price and then open the next term.</p>
+<p>Repairs stay separate. A contract does not create a job, and a completed repair does not use up a visit on its own.</p>
+
+<h2>It is on unless an admin turns it off</h2>
+<p>An administrator opens <strong>Business Settings</strong>. <strong>This workshop sells annual maintenance</strong> is on for a new workshop. Staff do not see this switch.</p>
+<figure>
+  <img class="web" src="images/web-04-settings.png" alt="Annual maintenance is on in Business Settings" />
+  <figcaption>Annual maintenance is on in Business Settings.</figcaption>
+</figure>
+<p>While the switch is off:</p>
+<ul>
+  <li>AMC disappears from the sidebar.</li>
+  <li>The customer page hides contracts.</li>
+  <li>The phone shows no contracts.</li>
+  <li>The morning reminders are not sent.</li>
+</ul>
+<p>Existing repairs are unchanged. Turning the switch back on shows the same contracts again.</p>
+
+<h2>Where admin and staff work</h2>
+<p>Both roles use the same AMC page. Open <strong>AMC</strong> in the sidebar.</p>
+<p>The page says renewal requests from the app land here. <strong>Add contract</strong> starts a new one. The stage buttons filter the list.</p>
+<table>
+  <thead><tr><th>Stage</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td>Active</td><td>The end date is more than 30 days away, and nobody has started a renewal.</td></tr>
+    <tr><td>Expiring</td><td>The end date is today or within the next 30 days, and nobody has started a renewal.</td></tr>
+    <tr><td>Renewal requested</td><td>The customer applied, or asked to change a price that was already sent.</td></tr>
+    <tr><td>Quoted</td><td>Staff have sent the renewal price.</td></tr>
+    <tr><td>Accepted</td><td>The customer accepted the price. Staff still confirm the new dates.</td></tr>
+    <tr><td>Renewed</td><td>This term was replaced by a newer contract.</td></tr>
+    <tr><td>Lapsed</td><td>The end date has passed, and nobody started a renewal.</td></tr>
+  </tbody>
+</table>
+<p>A renewal in progress keeps its stage even after the end date. A contract that is <strong>Renewal requested</strong> does not become <strong>Lapsed</strong> just because the date passed.</p>
+<p>On 8 Nov 2026 the Expiring filter showed two contracts: Divya Menon’s, ending 14 Nov, and the new contract for Arun Desai, ending 8 Dec.</p>
+<figure>
+  <img class="web" src="images/web-03-expiring-list.png" alt="Expiring contracts" />
+  <figcaption>Expiring contracts.</figcaption>
+</figure>
+<p>The same contract also appears on the customer’s page. Staff can add another contract from there. The button opens the same form with that customer already chosen.</p>
+<figure>
+  <img class="web" src="images/web-06-customer.png" alt="Arun’s customer page" />
+  <figcaption>Arun’s customer page.</figcaption>
+</figure>
+
+<h2>Add a contract</h2>
+<p><strong>AMC → Add contract.</strong></p>
+<ol>
+  <li>Find the customer by name or mobile. The customer must already be an active customer. A staff login cannot be the contract customer.</li>
+  <li>Enter the site and the equipment covered.</li>
+  <li>Enter the start and end dates. The end date cannot be before the start.</li>
+  <li>Enter visits included and visits used. Visits used cannot be higher than visits included. Staff update visits used when a visit is consumed. The repair list does not do this.</li>
+  <li>Tick <strong>Labour is covered</strong> and <strong>Parts are covered</strong> only for what the contract includes. An unticked box is shown as <strong>Quoted separately</strong>.</li>
+  <li><strong>Save contract.</strong></li>
+</ol>
+<p>The contract number is <strong>AMC-</strong> plus the year and a six-digit sequence, for example <strong>AMC-2026000031</strong>.</p>
+<p>This local contract was saved for Arun Desai. It runs from 9 Dec 2025 to 8 Dec 2026, with 1 of 4 visits used, labour covered, and parts quoted separately. Because 8 Dec is 30 days from 8 Nov, the stage is <strong>Expiring</strong>.</p>
+<figure>
+  <img class="web" src="images/web-01-add-contract.png" alt="Add contract" />
+  <figcaption>Add contract.</figcaption>
+</figure>
+<figure>
+  <img class="web" src="images/web-02-expiring-contract.png" alt="The saved contract is Expiring" />
+  <figcaption>The saved contract is Expiring.</figcaption>
+</figure>
+<p><strong>Edit</strong> changes the same fields. The customer stays the one chosen at the start. A contract that has already been renewed cannot be edited. Open the current term instead.</p>
+
+<h2>What the customer does</h2>
+<p>Customers use Ace Smart Care. They do not sign in on the admin site. The company is part of the app, so they enter a username and password only.</p>
+<figure>
+  <img class="phone" src="images/phone-01-sign-in.png" alt="Customer sign-in" />
+  <figcaption>Customer sign-in.</figcaption>
+</figure>
+<p>A customer with no contract sees the usual repair list and nothing about maintenance. A customer with a contract sees it above the repairs.</p>
+<p>When one of those contracts is <strong>Expiring</strong>, a cream banner is the first thing on the home screen: “Your annual maintenance ends on 8 Dec 2026. Apply for renewal.” The contract card under it says <strong>Expiring</strong>.</p>
+<figure>
+  <img class="phone" src="images/phone-02-home.png" alt="Arun’s home screen" />
+  <figcaption>Arun’s home screen.</figcaption>
+</figure>
+<p>Opening the card, or the banner, shows the site, equipment, dates, visits, labour, and parts. <strong>Apply for renewal</strong> is shown only while the stage is <strong>Expiring</strong>.</p>
+<figure>
+  <img class="phone" src="images/phone-04-contract.png" alt="Apply for renewal" />
+  <figcaption>Apply for renewal.</figcaption>
+</figure>
+<p>After the customer applies, the phone says Ace Telecom will send the price and that the contract stays as it is until then. The customer cannot apply again.</p>
+<figure>
+  <img class="phone" src="images/phone-05-renewal-requested.png" alt="Renewal requested" />
+  <figcaption>Renewal requested.</figcaption>
+</figure>
+
+<h2>The morning reminder</h2>
+<p>At 08:15 India time the workshop tells the customer that a contract is ending. The message goes out on four mornings only: 30 days before the end, 15 days before, 7 days before, and on the end date. Each of those four is sent once. Nothing is sent after a renewal has started, and nothing is sent for a term that has already been replaced.</p>
+<p>The message is: “Your annual maintenance ends on {date}. Apply for renewal.”</p>
+<p>An administrator can read and change that under <strong>Notification settings</strong>. <strong>Maintenance ending</strong> goes to the customer, in the app and on the phone. <strong>Renewal requested</strong> goes to staff and admin, in the app, on the phone, and on the desktop. WhatsApp and SMS stay off.</p>
+<figure>
+  <img class="web" src="images/web-05-notification-rules.png" alt="Notification settings for the renewal" />
+  <figcaption>Notification settings for the renewal.</figcaption>
+</figure>
+<div class="callout">
+  <p>In this walkthrough the contract ends on 8 Dec 2026, so 8 Nov is the 30-day morning. The 08:15 run had already passed when the walkthrough started, so that first reminder was recorded for Arun so the phone matches the morning message. Every message after this one was created by the actions below.</p>
+</div>
+<p>The bell opens <strong>Notifications</strong>. Tapping the reminder opens that contract.</p>
+<figure>
+  <img class="phone" src="images/phone-03-notification.png" alt="The 30-day reminder" />
+  <figcaption>The 30-day reminder.</figcaption>
+</figure>
+<p>The phone list works while the app is open. A buzz on a closed phone still needs the workshop’s Firebase setup, which this local run does not have.</p>
+
+<h2>The request lands on the AMC page</h2>
+<p>As soon as Arun applied, admin and staff received: “Arun Desai applied to renew AMC-2026000031.”</p>
+<figure>
+  <img class="web" src="images/web-07-office-notification.png" alt="The office inbox" />
+  <figcaption>The office inbox.</figcaption>
+</figure>
+<p>The reference opens the contract. The stage is <strong>Renewal requested</strong>. The same contract is in that filter on the AMC page.</p>
+<p>The renewal panel has two parts.</p>
+<p><strong>Note for the customer</strong> is the price. There is no separate price field. Write what the next year costs and what is covered, then <strong>Send price</strong>.</p>
+<p><strong>New term</strong> is filled in as the day after the current end, through one year after that, with the same visits and the same labour and parts. Change any of those before confirming. Do not confirm until the customer has answered, unless the office has already agreed the dates another way. Confirm is available as soon as the customer has applied.</p>
+<figure>
+  <img class="web" src="images/web-08-send-price.png" alt="Send the price and prepare the next term" />
+  <figcaption>Send the price and prepare the next term.</figcaption>
+</figure>
+<p><strong>Send price</strong> moves the stage to <strong>Quoted</strong> and tells the customer: “A renewal price is ready for AMC-2026000031.”</p>
+<figure>
+  <img class="phone" src="images/phone-06-price-notification.png" alt="The price notification" />
+  <figcaption>The price notification.</figcaption>
+</figure>
+
+<h2>The customer answers</h2>
+<p>The contract now shows the note, <strong>Accept renewal</strong>, and <strong>Ask for a change</strong>.</p>
+<figure>
+  <img class="phone" src="images/phone-07-accept.png" alt="Accept or ask for a change" />
+  <figcaption>Accept or ask for a change.</figcaption>
+</figure>
+<p><strong>Ask for a change</strong> needs a written note. The contract goes back to <strong>Renewal requested</strong>, the note is stored, and staff and admin are told what the customer wants changed. Staff send a price again.</p>
+<p><strong>Accept renewal</strong> tells staff and admin that the customer accepted. The phone then says Ace Telecom will confirm the new dates. The old dates stay in force until that confirmation.</p>
+<figure>
+  <img class="phone" src="images/phone-08-accepted.png" alt="Accepted, waiting for the new dates" />
+  <figcaption>Accepted, waiting for the new dates.</figcaption>
+</figure>
+
+<h2>Confirm the new term</h2>
+<p>On the contract, check the new start, end, visits, labour, and parts, then <strong>Confirm renewal</strong>.</p>
+<p>That does not stretch the old contract. It creates the next contract and marks the old one <strong>Renewed</strong>.</p>
+<table>
+  <thead><tr><th></th><th>Old term</th><th>New term</th></tr></thead>
+  <tbody>
+    <tr><td>Number</td><td>AMC-2026000031</td><td>AMC-2026000032</td></tr>
+    <tr><td>Dates</td><td>9 Dec 2025 – 8 Dec 2026</td><td>9 Dec 2026 – 8 Dec 2027</td></tr>
+    <tr><td>Visits</td><td>1 of 4</td><td>0 of 4</td></tr>
+    <tr><td>Stage</td><td>Renewed</td><td>Active</td></tr>
+  </tbody>
+</table>
+<p>The new term copies the site and equipment. Visits used start at zero. The old term cannot be edited. Its page points at the current term.</p>
+<figure>
+  <img class="web" src="images/web-09-new-term.png" alt="The new term" />
+  <figcaption>The new term.</figcaption>
+</figure>
+<p>The customer is told: “Your annual maintenance AMC-2026000032 now runs until 8 Dec 2027.” Tapping it opens the new contract. The home screen then shows that contract as <strong>Active</strong>, and the expiry banner is gone.</p>
+<figure>
+  <img class="phone" src="images/phone-09-renewed.png" alt="The new term on the phone" />
+  <figcaption>The new term on the phone.</figcaption>
+</figure>
+
+<h2>Order of the messages</h2>
+<table>
+  <thead><tr><th>When</th><th>Who is told</th><th>Message</th></tr></thead>
+  <tbody>
+    <tr><td>30, 15, and 7 days before the end, and on the end date</td><td>Customer</td><td>Your annual maintenance ends on {date}. Apply for renewal.</td></tr>
+    <tr><td>Customer applies</td><td>Staff and admin</td><td>{name} applied to renew {number}.</td></tr>
+    <tr><td>Staff send a price</td><td>Customer</td><td>A renewal price is ready for {number}.</td></tr>
+    <tr><td>Customer asks for a change</td><td>Staff and admin</td><td>The customer’s name and what should change.</td></tr>
+    <tr><td>Customer accepts</td><td>Staff and admin</td><td>{name} accepted the renewal for {number}.</td></tr>
+    <tr><td>Staff confirm the new term</td><td>Customer</td><td>Your annual maintenance {new number} now runs until {date}.</td></tr>
+  </tbody>
+</table>
+<p>Desktop alerts for the office open the contract while the site is open. The same contract opens from the notification list.</p>
+
+<h2>This local example</h2>
+<p>The walkthrough used the local workshop, with annual maintenance on.</p>
+<p>Staff added <strong>AMC-2026000031</strong> for Arun Desai at Greenfield Apartments, Madhapur. He applied, the office sent a price of Rs 18000 in the note, he accepted, and staff confirmed <strong>AMC-2026000032</strong>.</p>
+<p>The other contracts already on the AMC page were left as they were. Meera Rao, Kavita Nair, and Farhan Qureshi already had renewals in progress. Divya Menon’s contract is still <strong>Expiring</strong> and has not been applied for.</p>
+
+</body>
+</html>

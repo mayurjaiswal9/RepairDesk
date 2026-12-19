@@ -22,6 +22,8 @@ repairdesk/
 
 See [`docs/Getting-Started.md`](docs/Getting-Started.md) for required tools, environment setup, and the ordered next steps. The implementation plan lives in [`docs/Tasks.md`](docs/Tasks.md).
 
+Local regression: [`testing/regression/README.md`](testing/regression/README.md). The command is `powershell -File testing/regression/run.ps1`. It runs only against localhost.
+
 **Admin panel (Angular):** the UI specification set lives in [`docs/admin-panel/`](docs/admin-panel/README.md) — information architecture and route map, design system, and one spec per page with element inventories and acceptance criteria. Read [`API-Contract-Gaps.md`](docs/admin-panel/API-Contract-Gaps.md) before implementing.
 
 **Deployment:**

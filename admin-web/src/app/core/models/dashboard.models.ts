@@ -1,3 +1,5 @@
+import { ServiceLocation } from './request.models';
+
 /** Shipped dashboard counters (DashboardController — not API.md §17). */
 export interface DashboardCounters {
   pendingReview: number;
@@ -18,6 +20,8 @@ export interface UserProfile {
   createdAt?: string | null;
   /** Present on GET /customers/{id}; null on list/staff payloads. */
   repairCount?: number | null;
+  /** Usual service address, when staff saved one with the account. */
+  serviceLocation?: ServiceLocation | null;
 }
 
 export interface PageResponse<T> {

@@ -29,35 +29,47 @@ final _jobsFamily = FutureProvider.autoDispose
             ));
 
 class JobsListScreen extends ConsumerStatefulWidget {
-  const JobsListScreen({super.key, this.focusDate});
+  const JobsListScreen({super.key, this.focusDate, this.olderThrough});
 
   /// Opens the list on one India date and the still-open statuses.
   final String? focusDate;
+
+  /// Opens still-open jobs from the start of the records through this India date.
+  final String? olderThrough;
 
   @override
   ConsumerState<JobsListScreen> createState() => _JobsListScreenState();
 }
 
+final _techniciansProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
+    (ref) => ref.watch(jobsRepositoryProvider).technicians(),
+);
+
 class _JobsListScreenState extends ConsumerState<JobsListScreen> {
   String? _status;
+  String? _technicianId;
   String? _from;
   String? _to;
-  bool _allDates = false;
 
   @override
   void initState() {
     super.initState();
     final today = indiaToday();
-    _from = widget.focusDate ?? today;
-    _to = widget.focusDate ?? today;
-    if (widget.focusDate != null) _status = openJobStatuses;
+    if (widget.olderThrough != null) {
+      _from = '2024-01-01';
+      _to = widget.olderThrough;
+      _status = openJobStatuses;
+    } else {
+      _from = widget.focusDate ?? today;
+      _to = widget.focusDate ?? today;
+      if (widget.focusDate != null) _status = openJobStatuses;
+    }
   }
 
-  void _showDay(String date) {
+  void _showOlder(String through) {
     setState(() {
-      _allDates = false;
-      _from = date;
-      _to = date;
+      _from = '2024-01-01';
+      _to = through;
       _status = openJobStatuses;
     });
   }
@@ -68,14 +80,13 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
     final isTech = Roles.isTechnician(session.role);
     final myId = session.userId;
     final today = indiaToday();
-    final showingToday = !_allDates && _from == today && _to == today;
+    final showingToday = _from == today && _to == today;
     final query = (
       status: _status,
-      // Always send technicianId for TECHNICIAN so older APIs that honour
-      // the query param still scope the list.
-      technicianId: isTech ? myId : null,
-      from: _allDates ? null : _from,
-      to: _allDates ? null : _to,
+      // Technicians stay on their own jobs. Staff and admin can pick someone.
+      technicianId: isTech ? myId : _technicianId,
+      from: _from,
+      to: _to,
     );
     final jobsAsync = ref.watch(_jobsFamily(query));
 
@@ -85,33 +96,29 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
       ),
       body: Column(
         children: [
-          OpenJobsBanner(onShowDay: _showDay),
+          OpenJobsBanner(onShow: _showOlder),
           DateRangeBar(
-            from: _allDates ? null : _from,
-            to: _allDates ? null : _to,
-            allDates: _allDates,
+            from: _from,
+            to: _to,
+            allDates: false,
+            showQuickPicks: false,
             onFrom: (value) => setState(() {
-              _allDates = false;
               _from = value;
               if (_to == null || _to!.compareTo(value) < 0) _to = value;
             }),
             onTo: (value) => setState(() {
-              _allDates = false;
               _to = value;
               if (_from == null || _from!.compareTo(value) > 0) _from = value;
             }),
-            onToday: () => setState(() {
-              _allDates = false;
-              _from = today;
-              _to = today;
-              if (_status == openJobStatuses) _status = null;
-            }),
-            onAll: () => setState(() {
-              _allDates = true;
-              _from = null;
-              _to = null;
-            }),
+            onToday: () {},
+            onAll: () {},
           ),
+          if (!isTech)
+            _TechnicianFilter(
+              selectedId: _technicianId,
+              technicians: ref.watch(_techniciansProvider),
+              onChanged: (id) => setState(() => _technicianId = id),
+            ),
           _StatusFilterBar(
               selected: _status == openJobStatuses ? null : _status,
               onChanged: (s) => setState(() => _status = s)),
@@ -146,7 +153,11 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
                     : jobs;
                 return visible.isEmpty
                     ? _EmptyJobs(
-                        message: showingToday ? 'No jobs for today' : 'No jobs',
+                        message: _technicianId != null
+                            ? 'No jobs for this technician'
+                            : showingToday
+                                ? 'No jobs for today'
+                                : 'No jobs',
                       )
                     : RefreshIndicator(
                         onRefresh: () =>
@@ -173,6 +184,58 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TechnicianFilter extends StatelessWidget {
+  const _TechnicianFilter({
+    required this.selectedId,
+    required this.technicians,
+    required this.onChanged,
+  });
+
+  final String? selectedId;
+  final AsyncValue<List<Map<String, dynamic>>> technicians;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          AppTheme.spaceM, AppTheme.spaceS, AppTheme.spaceM, 0),
+      child: technicians.when(
+        loading: () => const LinearProgressIndicator(),
+        error: (_, ignored) => const SizedBox.shrink(),
+        data: (people) {
+          final items = <DropdownMenuItem<String?>>[
+            const DropdownMenuItem<String?>(
+              value: null,
+              child: Text('All technicians'),
+            ),
+            for (final person in people)
+              if (person['id'] is String)
+                DropdownMenuItem<String?>(
+                  value: person['id'] as String,
+                  child: Text(person['name'] as String? ??
+                      person['username'] as String? ??
+                      'Technician'),
+                ),
+          ];
+          final known = items.any((item) => item.value == selectedId);
+          return DropdownButtonFormField<String?>(
+            // ignore: deprecated_member_use
+            value: known ? selectedId : null,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Technician',
+              isDense: true,
+            ),
+            items: items,
+            onChanged: onChanged,
+          );
+        },
       ),
     );
   }
